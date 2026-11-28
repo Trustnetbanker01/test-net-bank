@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 538" fill="none" preserveAspectRatio="xMidYMid slice">
+  <defs>
+  <linearGradient id="base" x1="0" y1="0" x2="860" y2="538" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#050d18"/>
+    <stop offset="0.42" stop-color="#0a192f"/>
+    <stop offset="1" stop-color="#122a46"/>
+  </linearGradient>
+  <linearGradient id="beam" x1="120" y1="0" x2="760" y2="538" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#3b82f6" stop-opacity="0"/>
+    <stop offset="0.45" stop-color="#2563eb" stop-opacity="0.22"/>
+    <stop offset="0.55" stop-color="#60a5fa" stop-opacity="0.12"/>
+    <stop offset="1" stop-color="#1d4ed8" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(720 90) rotate(130) scale(420 280)">
+    <stop stop-color="#fff" stop-opacity="0.12"/>
+    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </radialGradient>
+  <pattern id="mesh" width="48" height="48" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+    <path d="M0 24h48M24 0v48" stroke="#fff" stroke-opacity="0.035" stroke-width="1"/>
+  </pattern>
+  </defs>
+  <rect width="860" height="538" fill="url(#base)"/>
+  <rect width="860" height="538" fill="url(#mesh)"/>
+  <rect width="860" height="538" fill="url(#beam)"/>
+  <rect width="860" height="538" fill="url(#glow)"/>
+  <circle cx="120" cy="430" r="190" fill="#1d4ed8" fill-opacity="0.08"/>
+  <circle cx="780" cy="70" r="160" fill="#38bdf8" fill-opacity="0.07"/>
+  <path d="M-20 420 C160 360 260 500 480 460 S820 340 900 400" stroke="#fff" stroke-opacity="0.06" stroke-width="2"/>
+  <path d="M40 90 C220 140 320 40 520 110 S760 220 880 150" stroke="#93c5fd" stroke-opacity="0.08" stroke-width="1.5"/>
+</svg>

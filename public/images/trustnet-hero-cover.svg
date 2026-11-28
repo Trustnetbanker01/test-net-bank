@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0a192f"/>
+  <rect width="1200" height="630" fill="url(#m)" opacity="0.4"/>
+  <defs>
+    <pattern id="m" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M0 24h48M24 0v48" stroke="#fff" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="g" x1="0" y1="0" x2="1200" y2="630">
+      <stop stop-color="#1d4ed8" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0.1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <text x="600" y="320" text-anchor="middle" fill="#f1f5f9" font-family="system-ui,sans-serif" font-size="56" font-weight="600">TrustNet Bank</text>
+  <text x="600" y="380" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="24">Private mobile banking</text>
+</svg>

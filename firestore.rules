@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Shared desk book (server also uses Admin SDK — bypasses rules).
+    match /desks/{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

@@ -1,0 +1,17 @@
+node_modules
+.env
+.env.local
+.env*.local
+firebase-service-account.json
+service-account.json
+*-firebase-adminsdk-*.json
+data/i18n-cache
+data/desk.json
+data/inbox.json
+.next
+out
+.DS_Store
+*.log
+next-env.d.ts
+
+*.tsbuildinfo

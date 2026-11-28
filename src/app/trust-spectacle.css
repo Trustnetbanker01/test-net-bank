@@ -1,0 +1,453 @@
+/* Spectacle motion — GPU-friendly transforms; disabled via global reduced-motion rules */
+
+@property --spectacle-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes trust-spectacle-aurora-drift {
+  0% {
+    transform: translate(-8%, -6%) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate(6%, 4%) rotate(120deg) scale(1.12);
+  }
+  100% {
+    transform: translate(-4%, 8%) rotate(240deg) scale(1.05);
+  }
+}
+
+@keyframes trust-spectacle-aurora-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    filter: blur(48px) saturate(1.2);
+  }
+  50% {
+    opacity: 0.85;
+    filter: blur(56px) saturate(1.55);
+  }
+}
+
+@keyframes trust-spectacle-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes trust-spectacle-holo-spin {
+  to {
+    --spectacle-angle: 360deg;
+  }
+}
+
+@keyframes trust-spectacle-page {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) rotateX(12deg) translate3d(0, 36px, -40px) scale(0.92);
+  }
+  55% {
+    opacity: 1;
+    transform: perspective(1200px) rotateX(-3deg) translate3d(0, -6px, 8px) scale(1.012);
+  }
+  78% {
+    transform: perspective(1200px) rotateX(1.5deg) translate3d(0, 2px, 0) scale(0.998);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) rotateX(0) translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes trust-spectacle-rise {
+  0% {
+    opacity: 0;
+    transform: perspective(800px) rotateY(-14deg) translate3d(0, 28px, 0) scale(0.88);
+  }
+  65% {
+    opacity: 1;
+    transform: perspective(800px) rotateY(4deg) translate3d(0, -5px, 0) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(800px) rotateY(0) translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes trust-spectacle-tile-burst {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.75) rotate(-8deg);
+  }
+  70% {
+    transform: translateY(-4px) scale(1.06) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0);
+  }
+}
+
+@keyframes trust-spectacle-text-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes trust-spectacle-cta-ring {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0.8;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes trust-spectacle-fab-orbit {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes trust-spectacle-nav-aura {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--trust-primary) 0%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--trust-primary) 18%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 22px 2px color-mix(in srgb, var(--trust-primary) 45%, transparent),
+      inset 0 0 12px color-mix(in srgb, var(--trust-primary) 22%, transparent);
+  }
+}
+
+@keyframes trust-spectacle-shockwave {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+.trust-spectacle-aurora {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 40%, #000 20%, transparent 72%);
+}
+
+.trust-spectacle-aurora__blob {
+  position: absolute;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  animation:
+    trust-spectacle-aurora-drift 22s ease-in-out infinite alternate,
+    trust-spectacle-aurora-pulse 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.trust-spectacle-aurora__blob--1 {
+  top: -12%;
+  left: -8%;
+  width: min(58vw, 28rem);
+  height: min(58vw, 28rem);
+  background: radial-gradient(circle, rgb(59 130 246 / 0.55), transparent 68%);
+}
+
+.trust-spectacle-aurora__blob--2 {
+  right: -10%;
+  bottom: 8%;
+  width: min(52vw, 24rem);
+  height: min(52vw, 24rem);
+  background: radial-gradient(circle, rgb(14 165 233 / 0.45), transparent 70%);
+  animation-delay: -4s, -1.5s;
+}
+
+.trust-spectacle-aurora__blob--3 {
+  top: 38%;
+  left: 32%;
+  width: min(40vw, 18rem);
+  height: min(40vw, 18rem);
+  background: radial-gradient(circle, rgb(99 102 241 / 0.4), transparent 72%);
+  animation-delay: -9s, -3s;
+}
+
+.trust-spectacle-starfield {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, rgb(255 255 255 / 0.9), transparent),
+    radial-gradient(1px 1px at 30% 65%, rgb(255 255 255 / 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 72% 18%, rgb(147 197 253 / 0.95), transparent),
+    radial-gradient(1px 1px at 88% 72%, rgb(255 255 255 / 0.65), transparent),
+    radial-gradient(1px 1px at 48% 42%, rgb(255 255 255 / 0.55), transparent),
+    radial-gradient(1.2px 1.2px at 62% 88%, rgb(255 255 255 / 0.75), transparent);
+  animation: trust-spectacle-star-twinkle 4.5s ease-in-out infinite;
+}
+
+.dark .trust-spectacle-aurora__blob {
+  mix-blend-mode: lighten;
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-trust-spectacle-page {
+    animation: trust-spectacle-page 0.72s var(--trust-ease-out-expo) both;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+  }
+
+  .trust-stagger-spectacle > * {
+    animation: trust-spectacle-rise 0.62s var(--trust-ease-out-expo) both;
+    transform-style: preserve-3d;
+  }
+
+  .trust-stagger-spectacle > *:nth-child(1) {
+    animation-delay: 0ms;
+  }
+  .trust-stagger-spectacle > *:nth-child(2) {
+    animation-delay: 55ms;
+  }
+  .trust-stagger-spectacle > *:nth-child(3) {
+    animation-delay: 110ms;
+  }
+  .trust-stagger-spectacle > *:nth-child(4) {
+    animation-delay: 165ms;
+  }
+  .trust-stagger-spectacle > *:nth-child(5) {
+    animation-delay: 220ms;
+  }
+  .trust-stagger-spectacle > *:nth-child(6) {
+    animation-delay: 275ms;
+  }
+  .trust-stagger-spectacle > *:nth-child(7) {
+    animation-delay: 330ms;
+  }
+  .trust-stagger-spectacle > *:nth-child(8) {
+    animation-delay: 385ms;
+  }
+  .trust-stagger-spectacle > *:nth-child(9) {
+    animation-delay: 440ms;
+  }
+  .trust-stagger-spectacle > *:nth-child(n + 10) {
+    animation-delay: 480ms;
+  }
+
+  .trust-stagger-tiles.trust-stagger-spectacle-tiles > * {
+    animation: trust-spectacle-tile-burst 0.58s var(--trust-ease-bounce) both;
+  }
+
+  .trust-stagger-spectacle-tiles > *:nth-child(1) {
+    animation-delay: 40ms;
+  }
+  .trust-stagger-spectacle-tiles > *:nth-child(2) {
+    animation-delay: 75ms;
+  }
+  .trust-stagger-spectacle-tiles > *:nth-child(3) {
+    animation-delay: 110ms;
+  }
+  .trust-stagger-spectacle-tiles > *:nth-child(4) {
+    animation-delay: 145ms;
+  }
+  .trust-stagger-spectacle-tiles > *:nth-child(5) {
+    animation-delay: 180ms;
+  }
+  .trust-stagger-spectacle-tiles > *:nth-child(6) {
+    animation-delay: 215ms;
+  }
+  .trust-stagger-spectacle-tiles > *:nth-child(7) {
+    animation-delay: 250ms;
+  }
+  .trust-stagger-spectacle-tiles > *:nth-child(8) {
+    animation-delay: 285ms;
+  }
+  .trust-stagger-spectacle-tiles > *:nth-child(9) {
+    animation-delay: 320ms;
+  }
+
+  .trust-gradient-text-spectacle {
+    background: linear-gradient(
+      105deg,
+      var(--trust-primary) 0%,
+      #38bdf8 22%,
+      #818cf8 48%,
+      var(--trust-primary) 72%,
+      #22d3ee 100%
+    );
+    background-size: 240% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: trust-spectacle-text-flow 4s linear infinite;
+  }
+
+  .trust-card-spectacle {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+
+  .trust-card-spectacle::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    border-radius: calc(var(--trust-radius-card) + 2px);
+    background: conic-gradient(
+      from var(--spectacle-angle),
+      transparent 0%,
+      var(--trust-primary) 12%,
+      #38bdf8 28%,
+      #a78bfa 44%,
+      transparent 58%,
+      var(--trust-primary) 72%,
+      #22d3ee 88%,
+      transparent 100%
+    );
+    animation: trust-spectacle-holo-spin 3.5s linear infinite;
+    opacity: 0.55;
+  }
+
+  .trust-card-spectacle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--trust-card);
+    z-index: -1;
+  }
+
+  .trust-cta-spectacle {
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+  }
+
+  .trust-cta-spectacle::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    z-index: -1;
+    border-radius: calc(var(--trust-radius-button) + 3px);
+    background: linear-gradient(
+      120deg,
+      rgb(56 189 248 / 0.65),
+      rgb(29 78 216 / 0.85),
+      rgb(129 140 248 / 0.7)
+    );
+    background-size: 200% 200%;
+    animation: trust-spectacle-text-flow 2.8s linear infinite;
+    opacity: 0.85;
+  }
+
+  .trust-cta-spectacle::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: -6px;
+    border-radius: inherit;
+    border: 2px solid color-mix(in srgb, var(--trust-primary) 50%, #fff);
+    animation: trust-spectacle-cta-ring 2.4s ease-in-out infinite;
+  }
+
+  .trust-fab-spectacle {
+    position: relative;
+    box-shadow:
+      0 8px 28px color-mix(in srgb, var(--trust-primary) 55%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--trust-primary) 35%, transparent);
+    animation:
+      trust-fab-glow 2.6s ease-in-out infinite,
+      trust-spectacle-nav-aura 2.8s ease-in-out infinite;
+  }
+
+  .trust-fab-spectacle::before {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: inherit;
+    border: 2px dashed color-mix(in srgb, #fff 55%, var(--trust-primary));
+    opacity: 0.55;
+    animation: trust-spectacle-fab-orbit 9s linear infinite;
+  }
+
+  .trust-bottom-tab--active.trust-bottom-tab--spectacle .trust-bottom-tab__icon {
+    animation:
+      trust-nav-pop 0.45s var(--trust-ease-bounce) both,
+      trust-spectacle-nav-aura 2.2s ease-in-out infinite;
+  }
+
+  .trust-action-tile.trust-action-tile--spectacle {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .trust-action-tile--spectacle::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 30%,
+      color-mix(in srgb, var(--trust-primary) 22%, transparent) 50%,
+      transparent 70%
+    );
+    transform: translateX(-120%);
+    transition: transform 0.55s var(--trust-ease-out-expo);
+  }
+
+  .trust-action-tile--spectacle:hover::before {
+    transform: translateX(120%);
+  }
+
+  .trust-marketing-spectacle {
+    position: relative;
+  }
+
+  .trust-marketing-spectacle .trust-card {
+    animation: trust-spectacle-rise 0.68s var(--trust-ease-out-expo) 0.12s both;
+  }
+
+  .trust-auth-spectacle-shell .auth-form-shell {
+    animation: trust-spectacle-rise 0.55s var(--trust-ease-out-expo) both;
+  }
+
+  .trust-btn-spectacle:active::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle, rgb(255 255 255 / 0.45) 0%, transparent 70%);
+    animation: trust-spectacle-shockwave 0.55s ease-out both;
+    pointer-events: none;
+  }
+
+  .trust-btn-spectacle {
+    position: relative;
+    overflow: hidden;
+  }
+}
