@@ -160,6 +160,12 @@
   mask-image: radial-gradient(ellipse 85% 75% at 50% 40%, #000 20%, transparent 72%);
 }
 
+.trust-spectacle-aurora--contained {
+  position: absolute;
+  inset: 0;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 45%, #000 15%, transparent 78%);
+}
+
 .trust-spectacle-aurora__blob {
   position: absolute;
   border-radius: 50%;

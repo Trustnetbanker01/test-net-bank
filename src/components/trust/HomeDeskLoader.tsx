@@ -1,6 +1,7 @@
 "use client";
 
 import { useDesk } from "@/components/desk-provider";
+import { useAccount } from "@/components/use-account";
 import { HomeScreen } from "@/components/trust/HomeScreen";
 import { deskHomeView } from "@/lib/desk-view";
 import { useLivePulse } from "@/components/live/LivePulseProvider";
@@ -8,12 +9,12 @@ import { EmptyState } from "@/components/ui/EmptyState";
 
 function HomeDeskSkeleton() {
   return (
-    <div className="space-y-5 animate-pulse" aria-busy aria-label="Loading your account">
-      <div className="h-10 w-48 rounded-[8px] bg-trust-chrome-muted" />
-      <div className="h-52 w-full rounded-[8px] bg-trust-chrome-muted" />
+    <div className="trust-skeleton-spectacle space-y-5" aria-busy aria-label="Loading your account">
+      <div className="trust-skeleton-block h-10 w-48 rounded-[8px]" />
+      <div className="trust-skeleton-block h-52 w-full rounded-[8px]" />
       <div className="grid grid-cols-2 gap-3">
-        <div className="h-24 rounded-[8px] bg-trust-chrome-muted" />
-        <div className="h-24 rounded-[8px] bg-trust-chrome-muted" />
+        <div className="trust-skeleton-block h-24 rounded-[8px]" />
+        <div className="trust-skeleton-block h-24 rounded-[8px]" />
       </div>
     </div>
   );
@@ -22,7 +23,9 @@ function HomeDeskSkeleton() {
 /** Home renders only after Firebase desk or `/api/desk` returns real ledger rows. */
 export function HomeDeskLoader() {
   const { desk, loading } = useDesk();
+  const { user } = useAccount();
   const { pulse } = useLivePulse();
+  const isAdmin = user?.role === "admin";
 
   if (loading || !desk) {
     return <HomeDeskSkeleton />;
@@ -49,8 +52,8 @@ export function HomeDeskLoader() {
       hasCard={base.hasCard}
       cardHolder={base.cardHolder}
       simulatedAccountId={base.simulatedAccountId}
-      totalUsers={pulse?.totalUsers}
-      activeUsers={pulse?.activeUsers}
+      totalUsers={isAdmin ? pulse?.totalUsers : undefined}
+      activeUsers={isAdmin ? pulse?.activeUsers : undefined}
       profilePicUrl={desk.user.profilePicUrl}
       deskReady
     />

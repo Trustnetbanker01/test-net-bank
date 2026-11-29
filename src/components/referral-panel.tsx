@@ -11,15 +11,16 @@ import {
   REFERRAL_REWARD,
   addReferral,
   ensureReferralCode,
-  money,
   referralCode,
   when,
 } from "@/lib/bank";
+import { useFormatLedgerMoney } from "@/hooks/useDisplayMoney";
 import { referralDeskSchema, validateForm } from "@/lib/validation";
 
 export function ReferralPanel() {
   const { state, user } = useAccount();
   const { t, locale } = useI18n();
+  const formatLedger = useFormatLedgerMoney();
   const [company, setCompany] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
@@ -40,7 +41,7 @@ export function ReferralPanel() {
   const link = origin ? `${origin}/register?ref=${code}` : code;
   const rows = state.referrals.filter((item) => item.userId === user.id);
   const earned = rows.reduce((sum, item) => sum + (item.status === "earned" ? item.reward : 0), 0);
-  const reward = money(REFERRAL_REWARD, "USD", locale);
+  const reward = formatLedger(REFERRAL_REWARD, "USD");
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -87,7 +88,7 @@ export function ReferralPanel() {
             <CopyButton value={link} label="Copy link" />
           </div>
           <p className="muted">
-            {t("{count} referred", { count: rows.length })} · {t("{amount} earned", { amount: money(earned, "USD", locale) })}
+            {t("{count} referred", { count: rows.length })} · {t("{amount} earned", { amount: formatLedger(earned, "USD") })}
           </p>
         </div>
         <form className="stack" onSubmit={submit}>
@@ -120,7 +121,7 @@ export function ReferralPanel() {
                 <strong>{item.company}</strong>
                 <span className="muted">
                   {item.email} · {item.status === "earned" ? t("Earned") : t("Invited")}
-                  {item.status === "earned" ? ` · ${money(item.reward, "USD", locale)}` : ""}
+                  {item.status === "earned" ? ` · ${formatLedger(item.reward, "USD")}` : ""}
                 </span>
               </div>
               <span className="mono">{when(item.at, locale)}</span>

@@ -5,6 +5,7 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { FirebaseBoot } from "@/components/firebase-boot";
 import { DeskSync } from "@/components/desk-sync";
+import { TrustMotionLayer } from "@/components/motion/TrustMotionLayer";
 import { PushBridge } from "@/components/push-bridge";
 import { I18nProvider } from "@/i18n/provider";
 import { SessionProvider } from "@/components/session";
@@ -51,6 +52,7 @@ export default function RootLayout({
             <SessionProvider>
               <ConfirmProvider>
                 <FirebaseBoot />
+                <TrustMotionLayer />
                 <DeskSync />
                 <PushBridge />
                 <SmoothScroll />

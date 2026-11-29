@@ -47,7 +47,10 @@ export function LivePulseProvider({
   const tick = useCallback(async () => {
     setFetching(true);
     try {
-      const res = await fetch("/api/live/pulse", { cache: "no-store" });
+      const { firebaseBearer } = await import("@/lib/vault-client");
+      const token = await firebaseBearer().catch(() => null);
+      const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {};
+      const res = await fetch("/api/live/pulse", { cache: "no-store", headers });
       if (!res.ok) return;
       const data = (await res.json()) as LivePulse;
       setPulse(data);

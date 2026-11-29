@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BankFields } from "@/components/bank-fields";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DateSelect } from "@/components/date-select";
@@ -13,9 +13,11 @@ import {
   addSchedule,
   cancelSchedule,
   currencyLabel,
-  money,
   type MoneyCode,
 } from "@/lib/bank";
+import { useFormatLedgerMoney } from "@/hooks/useDisplayMoney";
+import { useQuoteCurrency } from "@/hooks/useQuoteCurrency";
+import { isMoneyCode } from "@/lib/currencies";
 import { swiftOfBank } from "@/lib/banks";
 import { CurrencySelect } from "@/components/currency-select";
 import { formatAmountInput, parseAmount } from "@/lib/money-input";
@@ -29,7 +31,9 @@ const statusLabel = {
 
 export default function SchedulePage() {
   const { state, user } = useAccount();
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
+  const formatLedger = useFormatLedgerMoney();
+  const quoteCurrency = useQuoteCurrency();
   const [holder, setHolder] = useState("");
   const [country, setCountry] = useState("US");
   const [bank, setBank] = useState("");
@@ -39,6 +43,12 @@ export default function SchedulePage() {
   const [note, setNote] = useState("");
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState<MoneyCode>("USD");
+
+  useEffect(() => {
+    if (!quoteCurrency || !isMoneyCode(quoteCurrency)) return;
+    if (!MONEY.some((item) => item.code === quoteCurrency)) return;
+    setCurrency(quoteCurrency as MoneyCode);
+  }, [quoteCurrency]);
   const [runOn, setRunOn] = useState("");
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
@@ -148,7 +158,7 @@ export default function SchedulePage() {
                 </span>
               </div>
               <span className="mono">
-                {money(item.amount, item.currency, locale)}
+                {formatLedger(item.amount, item.currency)}
               </span>
               {item.status === "scheduled" ? (
                 <button

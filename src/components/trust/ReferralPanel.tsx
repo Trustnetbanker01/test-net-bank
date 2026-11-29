@@ -6,7 +6,8 @@ import { BankCard } from "@/components/ui/BankCard";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { StatusChip } from "@/components/ui/StatusChip";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate } from "@/lib/format";
+import { useFormatLedgerMoney } from "@/hooks/useDisplayMoney";
 
 type ReferralRow = {
   id: string;
@@ -26,6 +27,7 @@ type ReferralData = {
 };
 
 export function ReferralPanel() {
+  const formatLedger = useFormatLedgerMoney();
   const [data, setData] = useState<ReferralData | null>(null);
   const [loadError, setLoadError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -137,7 +139,7 @@ export function ReferralPanel() {
       <section className="trust-refer trust-card trust-card-elevated p-5 sm:p-6">
         <p className="trust-label">Refer & Earn</p>
         <h2 className="trust-display mt-1 text-2xl text-trust-primary">
-          Earn {formatMoney(data.rewardAmount, data.rewardCurrency)}
+          Earn {formatLedger(data.rewardAmount, data.rewardCurrency, "compact")}
         </h2>
         <p className="trust-caption mt-2 max-w-xl leading-relaxed">
           Share your link. When someone opens an account with your code and adds funds, the
@@ -158,7 +160,7 @@ export function ReferralPanel() {
         </div>
 
         <p className="trust-caption mt-4">
-          {data.referrals.length} referred · {formatMoney(data.earned, data.rewardCurrency)} earned
+          {data.referrals.length} referred · {formatLedger(data.earned, data.rewardCurrency, "compact")} earned
         </p>
       </section>
 
@@ -207,7 +209,7 @@ export function ReferralPanel() {
                   <p className="trust-caption mt-1">{formatDate(row.createdAt)}</p>
                   {row.status === "EARNED" ? (
                     <p className="text-sm font-semibold text-trust-primary">
-                      {formatMoney(row.reward, data.rewardCurrency)}
+                      {formatLedger(row.reward, data.rewardCurrency, "compact")}
                     </p>
                   ) : null}
                 </div>

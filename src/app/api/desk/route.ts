@@ -1,4 +1,4 @@
-import { scopeDesk } from "@/lib/desk-scope";
+import { deskHasUser, scopeDesk } from "@/lib/desk-scope";
 import { ensureDeskUser, readDesk } from "@/lib/desk-store";
 import { deskUnavailable, withDeskAuth } from "@/lib/firestore-desk";
 import { sameOrigin, signedEmail, signedIn } from "@/lib/request-guard";
@@ -35,6 +35,9 @@ export async function GET(request: Request) {
     plain = openState(desk.state);
   } catch {
     plain = desk.state;
+  }
+  if (email && !deskHasUser(plain, email)) {
+    return Response.json({ error: "missing" }, { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   const view = scopeDesk(plain, email);
   return Response.json({ revision: desk.revision, state: view }, { headers: { "Cache-Control": "no-store" } });

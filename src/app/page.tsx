@@ -37,9 +37,9 @@ export default function Home() {
         <section className="animate-trust-spectacle-page space-y-6">
           <TrustIllustration variant="hero" priority className="w-full max-w-md" />
           <BankLogo />
-          <h1 className="max-w-lg text-2xl font-semibold leading-snug tracking-tight text-foreground xl:text-[1.75rem]">
+          <h1 className="trust-page-title-spectacle max-w-lg text-2xl font-semibold leading-snug tracking-tight text-foreground xl:text-[1.75rem]">
             Banking built for mobile.
-            <span className="text-trust-primary"> Ready for any country.</span>
+            <span className="trust-gradient-text-spectacle-strong"> Ready for any country.</span>
           </h1>
           <p className="max-w-md text-sm text-trust-muted">
             Mobile home and desktop console. Balances, cards, and transfers load from your signed-in

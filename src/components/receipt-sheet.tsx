@@ -7,10 +7,10 @@ import { useI18n } from "@/i18n/provider";
 import {
   formatOtpCountdown,
   localeTag,
-  money,
   otpRemainingMs,
   type BankTx,
 } from "@/lib/bank";
+import { useFormatLedgerMoney } from "@/hooks/useDisplayMoney";
 import { downloadReceipt, printReceipt } from "@/lib/receipt";
 
 function issuedAt(iso: string, locale: string) {
@@ -69,7 +69,8 @@ export function ReceiptSheet({
   otpExpiresAt?: string | null;
 }) {
   const { t } = useI18n();
-  const amount = money(tx.amount, tx.currency, locale);
+  const formatLedger = useFormatLedgerMoney();
+  const amount = formatLedger(tx.amount, tx.currency);
   const pending = tx.status === "pending";
   const expiresAt = otpExpiresAt || tx.otpExpiresAt || null;
   const canContinue = pending && Boolean(onContinueOtp) && Boolean(expiresAt);
@@ -79,7 +80,7 @@ export function ReceiptSheet({
       <header className="receipt-brand">
         <Mark size={20} />
         <div>
-          <strong>Blackworld</strong>
+          <strong>TrustNet Bank</strong>
           <span>{t("Transaction receipt")}</span>
         </div>
       </header>

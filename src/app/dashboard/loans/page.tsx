@@ -12,9 +12,10 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { ListCard } from "@/components/ui/ListCard";
 import { StatusChip } from "@/components/ui/StatusChip";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate } from "@/lib/format";
+import { useFormatLedgerMoney } from "@/hooks/useDisplayMoney";
+import { useQuoteCurrency } from "@/hooks/useQuoteCurrency";
 import { useConfirm } from "@/components/ui/ConfirmProvider";
-import { useServiceCurrency } from "@/hooks/useServiceCurrency";
 import { OtpDialog } from "@/components/security/OtpDialog";
 import { usePendingOtpGate } from "@/hooks/usePendingOtpGate";
 import { useI18n } from "@/i18n/provider";
@@ -24,7 +25,8 @@ import { loadLoans, newLoanId, saveLoans, type LoanRequest } from "@/lib/loan-ui
 function LoansContent() {
   const { t } = useI18n();
   const { user } = useAccount();
-  const loanCurrency = useServiceCurrency();
+  const loanCurrency = useQuoteCurrency();
+  const formatLedger = useFormatLedgerMoney();
   const confirm = useConfirm();
   const [loans, setLoans] = useState<LoanRequest[]>([]);
   const [message, setMessage] = useState("");
@@ -54,7 +56,7 @@ function LoansContent() {
     const ok = await confirm({
       title: "Confirm loan request",
       descriptionRaw: t("Request {amount} for {months} months? An admin OTP is required.", {
-        amount: formatMoney(Number(amount), loanCurrency ?? ""),
+        amount: formatLedger(Number(amount), loanCurrency ?? "USD"),
         months: tenure,
       }),
       confirmLabel: "Submit request",
@@ -161,7 +163,7 @@ function LoansContent() {
                 <ListCard key={loan.id} className="list-none">
                   <div className="flex items-start justify-between gap-2">
                     <p className="trust-money font-semibold">
-                      {formatMoney(loan.amount, loanCurrency)}
+                      {formatLedger(loan.amount, loanCurrency ?? "USD")}
                     </p>
                     <StatusChip status={loan.status} />
                   </div>

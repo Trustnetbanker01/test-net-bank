@@ -11,6 +11,7 @@ import { useConfirm } from "@/components/ui/ConfirmProvider";
 import { PhoneInput } from "@/components/PhoneInput";
 import { useI18n } from "@/i18n/provider";
 import { LogoutButton } from "@/components/auth/LogoutButton";
+import { openLiveChat } from "@/components/live-chat";
 import { WHATSAPP_SUPPORT } from "@/lib/constants";
 import { releaseFirebasePush } from "@/lib/firebase-push";
 import type { AlertPrefs } from "@/lib/alert-prefs";
@@ -173,7 +174,7 @@ export function SettingsForm({
   }
 
   return (
-    <div className="min-w-0 max-w-full space-y-6 xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-8 xl:gap-y-6">
+    <div className="trust-settings-layout grid min-w-0 max-w-full grid-cols-1 gap-6 sm:gap-7 lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:gap-y-6">
       <section className="trust-settings-profile min-w-0 max-w-full">
         <h2 className="sr-only">{t("Profile")}</h2>
         <form onSubmit={saveProfile} className="space-y-1">
@@ -221,7 +222,7 @@ export function SettingsForm({
         </div>
       </section>
 
-      <section className="trust-settings-prefs min-w-0 max-w-full space-y-6 border-t border-[color:var(--trust-border)] pt-6 xl:border-t-0 xl:pt-0">
+      <section className="trust-settings-prefs min-w-0 max-w-full space-y-6 border-t border-[color:var(--trust-border)] pt-6 lg:border-t-0 lg:pt-0">
         <LocaleCurrencyPreferences embedded />
         <SettingsToggleRow
           title={t("Push alerts")}
@@ -284,34 +285,42 @@ export function SettingsForm({
         </div>
       </section>
 
-      <section className="trust-settings-actions min-w-0 col-span-1 max-w-full space-y-3 border-t border-[color:var(--trust-border)] pt-6 xl:col-span-2">
-        <LogoutButton variant="full" />
-        <ButtonLink href="/dashboard/loans" variant="secondary" className="w-full">
-          {t("Borrow Loan")}
-        </ButtonLink>
-        <Button type="button" variant="danger" className="w-full" onClick={() => void deleteAccount()}>
-          {t("Delete Account")}
-        </Button>
-
-        <p className="trust-settings-support text-center text-sm">
-          <Link
-            href="/dashboard/support"
-            className="font-semibold text-trust-primary underline-offset-2 hover:underline"
+      <section className="trust-settings-actions min-w-0 max-w-full border-t border-[color:var(--trust-border)] pt-6 lg:col-span-2">
+        <div className="trust-settings-action-stack flex min-w-0 max-w-full flex-col gap-3">
+          <LogoutButton variant="full" className="!mt-0 shrink-0" />
+          <ButtonLink href="/dashboard/loans" variant="secondary" className="!mt-0 w-full max-w-full">
+            {t("Borrow Loan")}
+          </ButtonLink>
+          <Button
+            type="button"
+            variant="danger"
+            className="!mt-0 w-full max-w-full"
+            onClick={() => void deleteAccount()}
           >
+            {t("Delete Account")}
+          </Button>
+        </div>
+
+        <nav className="trust-settings-support mt-5" aria-label={t("Support")}>
+          <button
+            type="button"
+            className="trust-settings-support-link"
+            onClick={() => openLiveChat()}
+          >
+            {t("Live chat")}
+          </button>
+          <Link href="/dashboard/support" className="trust-settings-support-link">
             {t("Open support center")}
           </Link>
-          <span className="mx-1.5 text-trust-muted" aria-hidden>
-            ·
-          </span>
           <a
             href={WHATSAPP_SUPPORT}
             target="_blank"
             rel="noreferrer"
-            className="font-semibold text-trust-primary underline-offset-2 hover:underline"
+            className="trust-settings-support-link"
           >
             {t("WhatsApp")}
           </a>
-        </p>
+        </nav>
       </section>
     </div>
   );

@@ -25,10 +25,20 @@ function stripPhotos(state: BankState): BankState {
   return { ...state, users: state.users.map(withoutPhoto) };
 }
 
-function sameMail(user: BankUser, email: string) {
+export function sameDeskEmail(user: BankUser, email: string) {
   const mail = email.trim().toLowerCase();
-  if (!mail || user.email.startsWith("bw1.")) return false;
-  return user.email.toLowerCase() === mail || user.pendingEmail === mail;
+  if (!mail) return false;
+  if (user.email.startsWith("bw1.")) return user.pendingEmail?.toLowerCase() === mail;
+  return user.email.toLowerCase() === mail || user.pendingEmail?.toLowerCase() === mail;
+}
+
+function sameMail(user: BankUser, email: string) {
+  return sameDeskEmail(user, email);
+}
+
+export function deskHasUser(state: BankState, email: string | null) {
+  if (!email?.trim()) return true;
+  return state.users.some((user) => sameDeskEmail(user, email));
 }
 
 /** The desk a signed-in person is allowed to hold. Admins see every account. */
@@ -43,7 +53,7 @@ export function scopeDesk(state: BankState, email: string | null): BankState {
     users: [withoutPhoto(me)],
     txs: own(state.txs),
     cards: own(state.cards),
-    notes: state.notes.filter((note) => !note.userId || note.userId === id),
+    notes: state.notes.filter((note) => note.userId === id),
     payees: own(state.payees),
     referrals: own(state.referrals),
     schedules: own(state.schedules),

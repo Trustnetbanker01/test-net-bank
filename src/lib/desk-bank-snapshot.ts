@@ -1,23 +1,12 @@
-import type { BankState, BankUser, MoneyCode } from "@/lib/bank";
-import { isMoneyCode } from "@/lib/currencies";
+import type { BankState, BankUser } from "@/lib/bank";
 import { notesFor } from "@/lib/bank";
 import type { DeskSnapshot } from "@/lib/desk-types";
 import { ACCOUNT_TYPES } from "@/lib/accounts";
-
-function serviceCode(user: BankUser): MoneyCode {
-  if (user.balances.NGN !== undefined) return "NGN";
-  if (user.displayCurrency && isMoneyCode(user.displayCurrency)) return user.displayCurrency;
-  return "USD";
-}
-
-function walletCode(user: BankUser): MoneyCode {
-  if (user.displayCurrency && isMoneyCode(user.displayCurrency)) return user.displayCurrency;
-  return "USD";
-}
+import { homeServiceCurrency, homeWalletCurrency } from "@/lib/home-currency";
 
 export function deskSnapshotFromBank(state: BankState, user: BankUser): DeskSnapshot {
-  const service = serviceCode(user);
-  const wallet = walletCode(user);
+  const service = homeServiceCurrency(user);
+  const wallet = homeWalletCurrency(user);
   const card =
     state.cards.find((item) => item.userId === user.id && item.primary) ??
     state.cards.find((item) => item.userId === user.id);

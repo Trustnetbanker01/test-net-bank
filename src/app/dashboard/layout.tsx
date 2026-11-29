@@ -10,6 +10,7 @@ import { RequireSession } from "@/components/require-session";
 import { SignOutButton } from "@/components/sign-out-button";
 import { PushSubscribePrompt } from "@/components/trust/PushSubscribePrompt";
 import { TrustShell } from "@/components/trust/TrustShell";
+import { DisplayCurrencySync } from "@/components/DisplayCurrencySync";
 import { BankProvider, useAccount } from "@/components/use-account";
 import { useI18n } from "@/i18n/provider";
 import { sessionFromBankUser } from "@/lib/auth";
@@ -23,6 +24,16 @@ const ADMIN_ROUTES = [
   "/dashboard/create",
   "/dashboard/team",
 ];
+
+const ADMIN_ONLY_ROUTES = ["/dashboard/admin", "/dashboard/team"];
+
+function adminOnlyRoute(path: string) {
+  return ADMIN_ONLY_ROUTES.some((route) => path === route || path.startsWith(`${route}/`));
+}
+
+function createRoute(path: string) {
+  return path === "/dashboard/create" || path.startsWith("/dashboard/create/");
+}
 
 const PIN_ROUTES = ["/dashboard/send", "/dashboard/batch", "/dashboard/schedule"];
 
@@ -38,6 +49,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <RequireSession>
       <BankProvider>
+        <DisplayCurrencySync />
         <LivePulseProvider intervalMs={8_000}>
           <DashboardGate>{children}</DashboardGate>
         </LivePulseProvider>
@@ -69,6 +81,18 @@ function DashboardGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (adminDesk && !allowed) router.replace("/dashboard/admin");
   }, [adminDesk, allowed, router]);
+
+  useEffect(() => {
+    if (!user || user.status !== "active") return;
+    if (user.role === "admin") return;
+    if (adminOnlyRoute(pathname)) {
+      router.replace("/dashboard");
+      return;
+    }
+    if (createRoute(pathname) && !user.canCreate) {
+      router.replace("/dashboard");
+    }
+  }, [user, pathname, router]);
 
   useEffect(() => {
     if (needsPin) router.replace(`/dashboard/pin?next=${encodeURIComponent(pathname)}`);

@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "i18n:regen": "tsx --tsconfig tsconfig.json scripts/regen-i18n.ts"
+    "i18n:regen": "tsx --tsconfig tsconfig.json scripts/regen-i18n.ts",
+    "desk:sync-firestore": "tsx --tsconfig tsconfig.json scripts/sync-desk-to-firestore.ts",
+    "firebase:install-key": "tsx --tsconfig tsconfig.json scripts/install-firebase-service-account.ts"
   },
   "dependencies": {
     "firebase": "^13.1.0",

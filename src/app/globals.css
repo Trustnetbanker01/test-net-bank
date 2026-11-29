@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./legacy-compat.css";
 @import "./trust-spectacle.css";
+@import "./trust-spectacle-plus.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -391,7 +392,8 @@ a.rounded-full,
   align-items: center;
   gap: 0.75rem;
   border-radius: 8px;
-  padding: 0.5rem 0.75rem;
+  border-left: 2px solid transparent;
+  padding: 0.5rem 0.75rem 0.5rem calc(0.75rem - 2px);
   font-size: 0.8125rem;
   font-weight: 500;
   color: color-mix(in srgb, var(--foreground) 78%, transparent);
@@ -425,14 +427,16 @@ a.rounded-full,
 }
 
 .trust-nav-link--active {
-  background: var(--trust-chrome-muted);
+  border-left-color: var(--trust-primary);
   color: var(--foreground);
   font-weight: 600;
 }
 
+.trust-nav-link--active:hover {
+  background: var(--trust-chrome-muted);
+}
+
 .trust-nav-link--active .trust-nav-link__icon {
-  border-color: var(--trust-border-strong);
-  background: var(--trust-chrome);
   color: var(--trust-primary);
 }
 
@@ -2006,9 +2010,27 @@ a.rounded-full,
   background: var(--trust-chrome);
   border: 1px solid var(--trust-border-strong);
   border-radius: var(--trust-radius-card);
+  box-shadow:
+    0 12px 40px color-mix(in srgb, var(--foreground) 12%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--trust-border) 80%, transparent);
+}
+
+.ccy-menu-panel--fixed {
+  position: fixed;
+  z-index: 250;
+  min-width: unset;
+  max-width: calc(100vw - 16px);
+}
+
+.trust-chrome-bar,
+.trust-mobile-topbar {
+  overflow: visible;
 }
 
 .ccy-search {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
   display: block;
   padding: 8px 8px 4px;
   border-bottom: 1px solid var(--trust-border);

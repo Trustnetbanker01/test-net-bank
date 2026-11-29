@@ -85,13 +85,13 @@ export function LogoutButton({
       aria-busy={loading}
       className={cn(
         variant === "full"
-          ? "trust-btn trust-logout-full min-h-11 w-full border border-[color:var(--trust-border-strong)] bg-trust-chrome py-2.5 text-sm font-semibold text-foreground hover:bg-trust-chrome-muted"
-          : "trust-logout-menu flex min-h-11 w-full items-center gap-2 rounded-[8px] px-3 py-2.5 text-sm font-semibold text-trust-muted transition hover:bg-trust-surface hover:text-foreground",
+          ? "trust-btn trust-logout-full flex min-h-11 w-full max-w-full min-w-0 items-center justify-center gap-2 border border-[color:var(--trust-border-strong)] bg-trust-chrome px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-trust-chrome-muted"
+          : "trust-logout-menu flex min-h-11 w-full max-w-full min-w-0 items-center gap-2 rounded-[8px] px-3 py-2.5 text-sm font-semibold text-trust-muted transition hover:bg-trust-surface hover:text-foreground",
         className,
       )}
     >
       {loading ? <ButtonSpinner /> : <LogOut className="h-4 w-4 shrink-0" aria-hidden />}
-      <span className="min-w-0 truncate text-left">{label}</span>
+      <span className="min-w-0 truncate text-center sm:text-left">{label}</span>
     </button>
   );
 }

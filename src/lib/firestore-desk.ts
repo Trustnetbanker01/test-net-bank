@@ -1,6 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { BankState } from "@/lib/bank";
-import { localDeskFileEnabled, readLocalDeskFile, writeLocalDeskFile } from "@/lib/desk-local-file";
 import { adminDb } from "@/lib/firebase-admin";
 import { googleAccessToken } from "@/lib/fcm-send";
 import { publicFirebaseConfig } from "@/lib/firebase-public";
@@ -125,9 +124,6 @@ async function readFirestoreDeskAdmin(): Promise<DeskRecord | null | undefined> 
 
 /** Null means the document is not there. A thrown error means the read failed and must not be treated as an empty book. */
 export async function readFirestoreDesk(token: string): Promise<DeskRecord | null> {
-  if (localDeskFileEnabled()) {
-    return readLocalDeskFile();
-  }
   const adminHit = await readFirestoreDeskAdmin();
   if (adminHit !== undefined) return adminHit;
 
@@ -185,10 +181,6 @@ async function writeFirestoreDeskAdmin(desk: DeskRecord): Promise<boolean> {
 }
 
 export async function writeFirestoreDesk(token: string, desk: DeskRecord) {
-  if (localDeskFileEnabled()) {
-    await writeLocalDeskFile(desk);
-    return;
-  }
   if (await writeFirestoreDeskAdmin(desk)) return;
 
   const body = { ...(desk.state as BankState & { bwRevision?: number }), bwRevision: desk.revision };

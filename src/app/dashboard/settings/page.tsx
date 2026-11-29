@@ -15,6 +15,7 @@ export default function SettingsPage() {
       <Suspense fallback={null}>
         <CurrencySetupBanner />
       </Suspense>
+      <div className="trust-settings-page min-w-0 max-w-full">
       <SettingsForm
         userId={user.id}
         defaults={{
@@ -23,6 +24,7 @@ export default function SettingsPage() {
           profilePicUrl: user.hasPhoto && user.photo ? user.photo : "",
         }}
       />
+      </div>
     </PageFrame>
   );
 }

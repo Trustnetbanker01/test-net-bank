@@ -173,6 +173,7 @@ function HomeMobile(props: HomeScreenProps) {
     accountBalance,
     simulatedAccountId: props.simulatedAccountId,
     serviceBalance,
+    walletCurrency: props.walletCurrency,
     onPendingApproval: otpGate.tryOpen,
   });
   const greeting = greetingForHour(new Date().getHours());
@@ -251,6 +252,7 @@ function HomeDesktop(props: HomeScreenProps) {
     accountBalance,
     simulatedAccountId: props.simulatedAccountId,
     serviceBalance,
+    walletCurrency: props.walletCurrency,
     onPendingApproval: otpGate.tryOpen,
   });
   const greeting = greetingForHour(new Date().getHours());
@@ -312,6 +314,8 @@ function HomeDesktop(props: HomeScreenProps) {
 
       <HomeRecentActivity />
 
+      <OtpPendingBar waiting={otpGate.waiting} onOpenOtp={otpGate.reopen} />
+
       <QuickActions layout="desktop" />
       <OtpDialog
         open={otpGate.open}
@@ -341,10 +345,9 @@ function GreetingBlock({
   size?: "mobile" | "desktop";
 }) {
   return (
-    <section className="animate-trust-greeting-rise">
+    <section>
       <h1 className={cn(size === "desktop" ? "trust-display text-xl" : "trust-hero-display")}>
-        <span className="trust-gradient-text-spectacle">{greeting}</span>, {firstName}{" "}
-        <span className="inline-block animate-trust-wave-hand text-base">👋</span>
+        {greeting}, {firstName} 👋
       </h1>
       {size === "mobile" && totalUsers != null && activeUsers != null ? (
         <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-[10px] font-bold uppercase tracking-wide text-trust-muted">

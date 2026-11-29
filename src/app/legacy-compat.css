@@ -685,6 +685,8 @@ select {
   display: grid;
   gap: 12px;
   margin-bottom: 20px;
+  min-width: 0;
+  max-width: 100%;
 }
 .card-face {
   position: relative;
@@ -697,7 +699,8 @@ select {
   min-height: 180px;
   padding: 22px;
 
-  max-width: 40rem;
+  max-width: min(40rem, 100%);
+  width: 100%;
   margin: 10px 0 0;
   color: var(--trust-muted);
 }
@@ -1636,4 +1639,212 @@ button.admin-back {
     flex: 1 1 calc(50% - 8px);
     justify-content: center;
   }
+}
+/* —— Blackworld desk lists (notifications, transactions, approvals) —— */
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.filter-row .btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bone);
+  border-color: var(--ink);
+}
+.note-list {
+  list-style: none;
+  margin: 8px 0 16px;
+  padding: 0;
+}
+.note-list li {
+  border-top: 1px solid var(--line);
+}
+.note-list li[data-read="false"] {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--pine) 12%, transparent),
+    transparent 42%
+  );
+}
+.note-list button {
+  display: block;
+  width: 100%;
+  padding: 14px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: start;
+  min-height: 44px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.note-list strong,
+.note-list .muted,
+.note-list .mono {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.note-list .mono {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.tx-list {
+  list-style: none;
+  margin: 8px 0 16px;
+  padding: 0;
+}
+.tx-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.tx-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 12rem;
+  min-width: min(100%, 12rem);
+}
+.tx-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  color: var(--pine);
+  background: color-mix(in srgb, var(--pine) 10%, transparent);
+  border-radius: var(--radius-box);
+}
+.tx-mark.is-out {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+.tx-list strong,
+.tx-list .muted {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tx-list .mono {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  max-width: 100%;
+  min-width: 0;
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+.tx-button {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: start;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.tx-detail {
+  flex: 1 0 100%;
+  margin: 4px 0 0;
+}
+.tx-pending-tag {
+  margin-inline-start: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--pine);
+}
+.tx-in {
+  color: var(--pine);
+}
+.approval-otp-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.approval-row > .approval-otp-chip {
+  grid-column: 1 / -1;
+}
+.approval-otp-value {
+  display: inline !important;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-box);
+  letter-spacing: 0.16em;
+  user-select: all;
+}
+.approval-list {
+  width: 100%;
+}
+.tx-list.approval-list > .approval-row,
+.approval-row {
+  display: grid;
+  gap: 10px;
+}
+.approval-row-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 6px;
+}
+.approval-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.statement-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 4px 0 8px;
+}
+.statement-range .field {
+  margin: 0;
+  flex: 1 1 100%;
+  max-width: none;
+}
+@media (min-width: 520px) {
+  .statement-range .field {
+    flex-basis: 200px;
+  }
+}
+.statement-period {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+.sheet {
+  margin: 8px 0 16px;
+}
+.sheet > div {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.sheet dt {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sheet dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
 }

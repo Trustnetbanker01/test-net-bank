@@ -7,16 +7,16 @@ import { Button } from "@/components/ui/Button";
 import { Field, SelectField } from "@/components/ui/Field";
 import { useConfirm } from "@/components/ui/ConfirmProvider";
 import { DeskMoneyGate } from "@/components/trust/DeskMoneyGate";
-import { useServiceCurrency } from "@/hooks/useServiceCurrency";
+import { useQuoteCurrency } from "@/hooks/useQuoteCurrency";
+import { useFormatLedgerMoney } from "@/hooks/useDisplayMoney";
 import { useI18n } from "@/i18n/provider";
 import { OtpDialog } from "@/components/security/OtpDialog";
 import { usePendingOtpGate } from "@/hooks/usePendingOtpGate";
 import { billProvidersForCurrency } from "@/lib/bills-catalog";
-import { formatMoney } from "@/lib/format";
-
 function BillsContent() {
   const { t } = useI18n();
-  const payCurrency = useServiceCurrency();
+  const payCurrency = useQuoteCurrency();
+  const formatLedger = useFormatLedgerMoney();
   const confirm = useConfirm();
   const providers = useMemo(
     () => (payCurrency ? billProvidersForCurrency(payCurrency) : []),
@@ -57,7 +57,7 @@ function BillsContent() {
     const ok = await confirm({
       title: "Confirm bill payment",
       descriptionRaw: t("Pay {amount} to {provider}?", {
-        amount: formatMoney(Number(amount), payCurrency),
+        amount: formatLedger(Number(amount), payCurrency ?? "USD"),
         provider,
       }),
       confirmLabel: "Pay now",

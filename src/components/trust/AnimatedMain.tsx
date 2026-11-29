@@ -17,7 +17,7 @@ export function AnimatedMain({
       key={pathname}
       data-trust-scroll="main"
       className={cn(
-        "animate-trust-spectacle-page trust-scroll-area trust-scroll-main min-h-0 min-w-0 overflow-x-clip",
+        "animate-trust-spectacle-page animate-trust-spectacle-main trust-scroll-area trust-scroll-main min-h-0 min-w-0 overflow-x-clip",
         className,
       )}
     >

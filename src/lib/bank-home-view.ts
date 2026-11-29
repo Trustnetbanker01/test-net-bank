@@ -1,5 +1,5 @@
-import type { BankState, BankUser, MoneyCode } from "@/lib/bank";
-import { isMoneyCode } from "@/lib/currencies";
+import type { BankState, BankUser } from "@/lib/bank";
+import { homeServiceCurrency, homeWalletCurrency } from "@/lib/home-currency";
 
 export type BankHomeView = {
   firstName: string;
@@ -14,15 +14,9 @@ export type BankHomeView = {
   profilePicUrl?: string | null;
 };
 
-function serviceCurrencyFor(user: BankUser): MoneyCode {
-  if (user.balances.NGN !== undefined) return "NGN";
-  return user.displayCurrency && isMoneyCode(user.displayCurrency) ? user.displayCurrency : "USD";
-}
-
 export function bankHomeView(state: BankState, user: BankUser): BankHomeView {
-  const serviceCurrency = serviceCurrencyFor(user);
-  const walletCurrency =
-    user.displayCurrency && isMoneyCode(user.displayCurrency) ? user.displayCurrency : "USD";
+  const serviceCurrency = homeServiceCurrency(user);
+  const walletCurrency = homeWalletCurrency(user);
   const card =
     state.cards.find((item) => item.userId === user.id && item.primary) ??
     state.cards.find((item) => item.userId === user.id);

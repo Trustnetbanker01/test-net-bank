@@ -1,5 +1,4 @@
 import { firebaseServiceAccountConfigured } from "@/lib/firebase-service-account";
-import { localDeskFileEnabled } from "@/lib/desk-local-file";
 import { publicFirebaseConfig } from "@/lib/firebase-public";
 import { sameOrigin } from "@/lib/request-guard";
 
@@ -13,11 +12,8 @@ export async function GET(request: Request) {
     {
       projectId: publicFirebaseConfig.projectId,
       clientConfigured: Boolean(publicFirebaseConfig.apiKey && publicFirebaseConfig.appId),
-      serverFirestore: firebaseServiceAccountConfigured()
-        ? "service-account"
-        : localDeskFileEnabled()
-          ? "local-file"
-          : "user-token-only",
+      serverFirestore: firebaseServiceAccountConfigured() ? "service-account" : "not-configured",
+      deskStorage: "firestore-only",
     },
     { headers: { "Cache-Control": "no-store" } },
   );

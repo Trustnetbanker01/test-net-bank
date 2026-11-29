@@ -9,11 +9,13 @@ import {
   Clock,
   Home,
   Menu,
+  MessageCircle,
   Plus,
   RefreshCw,
   User,
   X,
 } from "lucide-react";
+import { openLiveChat } from "@/components/live-chat";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { BankLogo } from "@/components/BankLogo";
 import { DisplayCurrencyToggle } from "@/components/DisplayCurrencyToggle";
@@ -61,12 +63,12 @@ export function TrustShell({
   const isHome = pathname === "/dashboard";
 
   return (
-    <div className="trust-live-ambient min-h-[100dvh] min-h-screen w-full min-w-0 overflow-x-clip bg-trust-surface lg:h-[100dvh] lg:max-h-[100dvh] lg:min-h-0 lg:overflow-hidden">
-      <TrustAuroraField />
+    <div className="min-h-[100dvh] min-h-screen w-full min-w-0 overflow-x-clip bg-trust-surface lg:h-[100dvh] lg:max-h-[100dvh] lg:min-h-0 lg:overflow-hidden">
       {/* —— Desktop —— */}
       <div className="mx-auto hidden h-full min-h-0 w-full min-w-0 max-w-7xl lg:flex xl:max-w-[88rem] 2xl:max-w-[96rem]">
         <DesktopSidebar user={user} pathname={pathname} />
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <div className="trust-live-ambient trust-main-ambient relative flex min-h-0 min-w-0 flex-1 flex-col">
+          <TrustAuroraField contained />
           <DesktopTopBar
             user={user}
             unread={unreadCount}
@@ -74,7 +76,7 @@ export function TrustShell({
             pathname={pathname}
             liveSyncing={fetching}
           />
-          <AnimatedMain className="min-h-0 flex-1 min-w-0 px-4 pb-10 pt-2 sm:px-6 lg:px-8 xl:px-10">
+          <AnimatedMain className="relative z-[1] min-h-0 flex-1 min-w-0 px-4 pb-10 pt-2 sm:px-6 lg:px-8 xl:px-10">
             {children}
           </AnimatedMain>
         </div>
@@ -130,9 +132,12 @@ export function TrustShell({
           <MobileHeaderToolbar onRefresh={refresh} liveSyncing={fetching} />
         </header>
 
-        <AnimatedMain className="flex-1 min-h-0 min-w-0 pb-[max(5.75rem,calc(env(safe-area-inset-bottom)+4.75rem))] pt-1 sm:pb-24">
-          {children}
-        </AnimatedMain>
+        <div className="trust-live-ambient trust-main-ambient relative flex min-h-0 min-w-0 flex-1 flex-col">
+          <TrustAuroraField contained />
+          <AnimatedMain className="relative z-[1] flex-1 min-h-0 min-w-0 pb-[max(5.75rem,calc(env(safe-area-inset-bottom)+4.75rem))] pt-1 sm:pb-24">
+            {children}
+          </AnimatedMain>
+        </div>
         <MobileBottomNav pathname={pathname} />
         <MobileSupport pathname={pathname} />
 
@@ -157,7 +162,7 @@ function DesktopSidebar({
 }) {
   const { t } = useI18n();
   return (
-    <aside className="flex w-[252px] shrink-0 flex-col border-r border-[color:var(--trust-border)] bg-trust-chrome px-3 py-6 xl:w-[272px] xl:px-4">
+    <aside className="trust-sidebar flex w-[252px] shrink-0 flex-col border-r border-[color:var(--trust-border)] bg-trust-chrome px-3 py-6 xl:w-[272px] xl:px-4">
       <BankLogo />
 
       <nav
@@ -202,12 +207,12 @@ function DesktopTopBar({
   const titleKey = resolveNavLabel(pathname);
 
   return (
-    <header className="trust-chrome-bar sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--trust-border)] px-4 py-4 sm:px-6 lg:px-8">
+    <header className="trust-chrome-bar sticky top-0 z-50 flex flex-wrap items-center justify-between gap-3 border-b border-[color:var(--trust-border)] px-4 py-4 sm:px-6 lg:px-8">
       <div className="min-w-0">
         <p className="text-xs font-semibold uppercase tracking-wider text-trust-muted">
           {t("TrustNet Bank")}
         </p>
-        <h1 className="truncate text-lg font-semibold tracking-tight text-foreground">
+        <h1 className="trust-page-title-spectacle truncate text-lg font-semibold tracking-tight text-foreground">
           {t(titleKey)}
         </h1>
       </div>
@@ -296,7 +301,7 @@ function MobileDrawer({
         aria-label="Close menu"
         onClick={onClose}
       />
-      <aside className="relative z-10 flex h-full w-[min(320px,88vw)] max-w-full flex-col border-r border-[color:var(--trust-border)] bg-trust-chrome animate-trust-slide-in-left sm:w-[360px]">
+      <aside className="trust-sidebar relative z-10 flex h-full w-[min(320px,88vw)] max-w-full flex-col border-r border-[color:var(--trust-border)] bg-trust-chrome animate-trust-slide-in-left sm:w-[360px]">
         <div className="flex items-center justify-between border-b p-4">
           <BankLogo size="sm" />
           <button
@@ -429,43 +434,37 @@ function MobileNavTab({
 }
 
 function DesktopSupport() {
+  const { t } = useI18n();
   return (
-    <Link
-      href="/dashboard/support"
-      className="fixed bottom-8 right-8 z-30 hidden items-center gap-3 rounded-full border border-[color:var(--trust-border)] bg-trust-chrome py-2 pl-2 pr-4 lg:flex"
+    <button
+      type="button"
+      onClick={() => openLiveChat()}
+      className="fixed bottom-8 right-8 z-30 hidden items-center gap-3 rounded-full border border-[color:var(--trust-border)] bg-trust-chrome py-2 pl-2 pr-4 text-left lg:flex"
     >
-      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white">
-        <WhatsAppIcon />
+      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-trust-primary text-white">
+        <MessageCircle className="h-5 w-5" aria-hidden />
       </span>
-      <span className="text-sm font-semibold text-foreground">
-        Live support
-      </span>
-    </Link>
+      <span className="text-sm font-semibold text-foreground">{t("Live chat")}</span>
+    </button>
   );
 }
 
 function MobileSupport({ pathname }: { pathname: string }) {
+  const { t } = useI18n();
   if (pathname.startsWith("/dashboard/settings")) {
     return null;
   }
 
   return (
     <div className="trust-mobile-support-fab fixed bottom-[6.25rem] right-3 z-30 lg:hidden">
-      <Link
-        href="/dashboard/support"
-        className="flex size-12 items-center justify-center rounded-full border-2 border-trust-chrome bg-[#25D366] text-white shadow-md"
-        aria-label="Support"
+      <button
+        type="button"
+        onClick={() => openLiveChat()}
+        className="flex size-12 items-center justify-center rounded-full border-2 border-trust-chrome bg-trust-primary text-white shadow-md"
+        aria-label={t("Live chat")}
       >
-        <WhatsAppIcon />
-      </Link>
+        <MessageCircle className="h-6 w-6" aria-hidden />
+      </button>
     </div>
-  );
-}
-
-function WhatsAppIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden>
-      <path d="M12 0C5.37 0 0 5.37 0 12c0 2.11.55 4.17 1.6 5.98L0 24l6.3-1.65A11.9 11.9 0 0012 24c6.63 0 12-5.37 12-12S18.63 0 12 0zm6.57 17.17c-.28.78-1.63 1.45-2.24 1.53-.57.08-1.32.12-2.14-.13-.5-.16-1.14-.35-1.97-.68-3.46-1.49-5.7-4.97-5.87-5.2-.17-.23-1.4-1.86-1.4-3.57 0-1.71.9-2.55 1.22-2.9.32-.35.7-.44.93-.44.23 0 .46.01.66.01.21 0 .5-.08.78.6.28.68.95 2.33 1.04 2.5.09.17.15.37.03.6-.12.23-.18.37-.37.57-.19.2-.39.45-.56.6-.19.17-.39.35-.17.69.23.34 1.01 1.67 2.17 2.71 1.49 1.33 2.75 1.75 3.14 1.95.39.2.62.17.85-.1.23-.28.98-1.14 1.24-1.53.26-.39.52-.33.85-.2.34.13 2.14 1.01 2.51 1.19.37.18.62.28.71.43.09.15.09.88-.19 1.66z" />
-    </svg>
   );
 }

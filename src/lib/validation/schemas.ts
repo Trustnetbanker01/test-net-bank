@@ -1,7 +1,11 @@
 import * as yup from "yup";
 import { CARD_BRANDS } from "@/lib/cards";
 import { isMoneyCode } from "@/lib/currencies";
-import { isStrongPassword, passwordRequiredMessage, strongPasswordMessage } from "@/lib/password-strength";
+import {
+  isStrongPassword,
+  passwordRequiredMessage,
+  strongPasswordMessage,
+} from "@/lib/password-strength";
 import {
   coercedNonNegativeNumber,
   coercedPositiveNumber,
@@ -43,10 +47,17 @@ export const strongPasswordField = () =>
   yup
     .string()
     .required(passwordRequiredMessage)
-    .test("strong", strongPasswordMessage, (value) => !value || isStrongPassword(value));
+    .test(
+      "strong",
+      strongPasswordMessage,
+      (value) => !value || isStrongPassword(value),
+    );
 
 export const setPinFormSchema = yup.object({
-  pin: yup.string().required("PIN must be 4 digits.").matches(/^\d{4}$/, "PIN must be 4 digits."),
+  pin: yup
+    .string()
+    .required("PIN must be 4 digits.")
+    .matches(/^\d{4}$/, "PIN must be 4 digits."),
   confirmPin: yup
     .string()
     .required("PIN entries do not match.")
@@ -102,7 +113,9 @@ export const contactInquirySchema = yup
   .object({
     name: trimmedString().required("Enter your name.").min(2).max(80),
     email: emailField(),
-    topic: trimmedString().required().oneOf([...CONTACT_TOPICS], "Choose a topic."),
+    topic: trimmedString()
+      .required()
+      .oneOf([...CONTACT_TOPICS], "Choose a topic."),
     company: trimmedString().max(80).optional(),
     message: trimmedString().max(4000).optional(),
     referral: optionalTrimmedString().max(40),
@@ -159,6 +172,7 @@ export const transferSchema = yup.object({
   senderName: trimmedString().required().min(2),
   recipientName: trimmedString().required().min(2),
   recipientAccount: trimmedString().required().min(6),
+  routingNumber: optionalTrimmedString(),
   bankName: trimmedString().required().min(2),
   swiftCode: optionalTrimmedString(),
   remark: optionalTrimmedString(),
@@ -176,7 +190,10 @@ export const otpVerifySchema = yup.object({
 });
 
 export const addFundsSchema = yup.object({
-  target: yup.mixed<"SERVICE" | "SIMULATED">().oneOf(["SERVICE", "SIMULATED"]).required(),
+  target: yup
+    .mixed<"SERVICE" | "SIMULATED">()
+    .oneOf(["SERVICE", "SIMULATED"])
+    .required(),
   amount: coercedPositiveNumber().required(),
   method: optionalTrimmedString(),
 });
@@ -220,7 +237,10 @@ export const alertPrefsSchema = yup.object({
 });
 
 export const cardCreateSchema = yup.object({
-  brand: yup.mixed<(typeof CARD_BRANDS)[number]>().oneOf([...CARD_BRANDS]).required(),
+  brand: yup
+    .mixed<(typeof CARD_BRANDS)[number]>()
+    .oneOf([...CARD_BRANDS])
+    .required(),
   limitDaily: coercedPositiveNumber().max(5_000_000).optional(),
 });
 
@@ -254,7 +274,10 @@ export const referralInviteSchema = yup.object({
 });
 
 export const pushTokenSchema = yup.object({
-  op: yup.mixed<"remember" | "forget">().oneOf(["remember", "forget"]).required(),
+  op: yup
+    .mixed<"remember" | "forget">()
+    .oneOf(["remember", "forget"])
+    .required(),
   token: trimmedString().min(8).max(512).required(),
 });
 
@@ -271,7 +294,10 @@ export const adminUserCreateSchema = yup.object({
 export const adminUserPatchSchema = yup.object({
   userId: trimmedString().required(),
   isActive: yup.boolean().optional(),
-  role: yup.mixed<"CUSTOMER" | "ADMIN">().oneOf(["CUSTOMER", "ADMIN"]).optional(),
+  role: yup
+    .mixed<"CUSTOMER" | "ADMIN">()
+    .oneOf(["CUSTOMER", "ADMIN"])
+    .optional(),
   balance: yup.number().min(0).optional(),
 });
 
@@ -282,7 +308,10 @@ export const adminTxPatchSchema = yup.object({
 
 export const adminLoanPatchSchema = yup.object({
   id: trimmedString().required(),
-  status: yup.mixed<"APPROVED" | "REJECTED" | "DISBURSED">().oneOf(["APPROVED", "REJECTED", "DISBURSED"]).required(),
+  status: yup
+    .mixed<"APPROVED" | "REJECTED" | "DISBURSED">()
+    .oneOf(["APPROVED", "REJECTED", "DISBURSED"])
+    .required(),
 });
 
 export const adminNoticeSchema = yup.object({

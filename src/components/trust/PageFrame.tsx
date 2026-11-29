@@ -68,7 +68,7 @@ export function PageFrame({
       ) : (
         <div
           className={cn(
-            "trust-card trust-card-elevated min-w-0 overflow-x-clip p-[clamp(0.875rem,3vw,1.5rem)] sm:p-5 md:p-6",
+            "trust-card trust-card-elevated min-w-0 w-full max-w-full overflow-x-clip p-[clamp(0.75rem,3vw,1.5rem)] sm:p-5 md:p-6",
             wide ? "w-full lg:p-8 xl:max-w-none" : "w-full lg:max-w-4xl xl:max-w-5xl 2xl:max-w-6xl",
             columns && "lg:max-w-none",
           )}

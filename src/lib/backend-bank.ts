@@ -6,7 +6,7 @@ export const BACKEND_UNAVAILABLE =
   "Your account could not be loaded from the server. Try again in a moment.";
 
 export const FIRESTORE_SETUP_HINT =
-  "Add FIREBASE_SERVICE_ACCOUNT in .env.local (Firebase Console → trust-net-bank → service account JSON), enable Firestore, and add localhost under Authentication → authorized domains.";
+  "Install the Firebase Admin key (pnpm run firebase:install-key) so the server can read/write desks/presentation in Firestore.";
 
 async function pullWithToken(token: string) {
   let remote = await pullDesk(token);
@@ -61,12 +61,7 @@ export async function bootstrapBankFromBackend(email: string, bearer?: string): 
     await pause(200 * (attempt + 1));
   }
 
-  const last = userByEmail(loadBank(), mail);
-  if (last) {
-    releaseDeskSync();
-    return last;
-  }
-  throw new Error(BACKEND_UNAVAILABLE);
+  throw new Error(`${BACKEND_UNAVAILABLE} ${FIRESTORE_SETUP_HINT}`);
 }
 
 function returnAccount(account: BankUser) {

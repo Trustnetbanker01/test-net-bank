@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BankFields } from "@/components/bank-fields";
 import { BusyButton } from "@/components/busy-button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -9,19 +9,34 @@ import { OtpDialog } from "@/components/otp-dialog";
 import { toast } from "@/components/toast";
 import { useAccount } from "@/components/use-account";
 import { useI18n } from "@/i18n/provider";
-import { MONEY, money, transferFee, type MoneyCode } from "@/lib/bank";
+import { MONEY, transferFee, type MoneyCode } from "@/lib/bank";
+import { useFormatLedgerMoney } from "@/hooks/useDisplayMoney";
+import { useQuoteCurrency } from "@/hooks/useQuoteCurrency";
+import { isMoneyCode } from "@/lib/currencies";
 import { postAccount } from "@/lib/flow-api";
 import { swiftOfBank } from "@/lib/banks";
 import { currencyLabel, emptyBalances } from "@/lib/currencies";
 import { formatAmountInput, parseAmount } from "@/lib/money-input";
-
 type Line = { holder: string; account: string; amount: string; currency: MoneyCode };
-
-const empty = (): Line => ({ holder: "", account: "", amount: "", currency: "USD" });
 
 export default function BatchPage() {
   const { state, user } = useAccount();
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
+  const formatLedger = useFormatLedgerMoney();
+  const quoteCurrency = useQuoteCurrency();
+  const defaultCode = (
+    quoteCurrency && isMoneyCode(quoteCurrency) && MONEY.some((item) => item.code === quoteCurrency)
+      ? quoteCurrency
+      : "USD"
+  ) as MoneyCode;
+  const empty = (): Line => ({ holder: "", account: "", amount: "", currency: defaultCode });
+
+  useEffect(() => {
+    if (!quoteCurrency || !isMoneyCode(quoteCurrency)) return;
+    if (!MONEY.some((item) => item.code === quoteCurrency)) return;
+    const code = quoteCurrency as MoneyCode;
+    setLines((current) => current.map((line) => ({ ...line, currency: code })));
+  }, [quoteCurrency]);
   const [country, setCountry] = useState("US");
   const [bank, setBank] = useState("");
   const [routing, setRouting] = useState("");
@@ -215,7 +230,11 @@ export default function BatchPage() {
                 onChange={(next) => update(index, { currency: next as MoneyCode })}
               />
             </label>
-            <p className="muted">{t("Fee {fee}", { fee: money(transferFee(parseAmount(line.amount) || 0), line.currency, locale) })}</p>
+            <p className="muted">
+              {t("Fee {fee}", {
+                fee: formatLedger(transferFee(parseAmount(line.amount) || 0), line.currency),
+              })}
+            </p>
             {lines.length > 1 ? (
               <button type="button" className="text-button" onClick={() => setLines((current) => current.filter((_, i) => i !== index))}>
                 {t("Remove line")}

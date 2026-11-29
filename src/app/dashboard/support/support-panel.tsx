@@ -48,13 +48,9 @@ export function SupportPanel() {
           {t("Support for transfers, cards, loans, and account security.")}
         </p>
         <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-          <ButtonLink href={WHATSAPP_SUPPORT} className="!mt-0 sm:w-auto" variant="primary">
-            <MessageCircle className="h-4 w-4" aria-hidden />
-            {t("Chat on WhatsApp")}
-          </ButtonLink>
           <Button
             type="button"
-            variant="secondary"
+            variant="primary"
             fullWidth={false}
             className="!mt-0 sm:w-auto"
             onClick={() => openLiveChat()}
@@ -62,6 +58,10 @@ export function SupportPanel() {
             <MessageCircle className="h-4 w-4" aria-hidden />
             {t("Start a chat")}
           </Button>
+          <ButtonLink href={WHATSAPP_SUPPORT} className="!mt-0 sm:w-auto" variant="secondary">
+            <MessageCircle className="h-4 w-4" aria-hidden />
+            {t("Chat on WhatsApp")}
+          </ButtonLink>
           <ButtonLink
             href={`mailto:${SUPPORT_EMAIL}`}
             variant="secondary"
@@ -97,13 +97,13 @@ export function SupportPanel() {
           </span>
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-trust-muted">
-              {t("Web chat")}
+              {t("Live chat")}
             </p>
             <p className="mt-0.5 text-sm font-medium text-foreground">
               {t("Start a chat")}
             </p>
             <p className="trust-caption mt-1 text-trust-muted">
-              {t("Opens when you tap — no floating bubble.")}
+              {t("Opens tawk.to on this page.")}
             </p>
           </div>
         </button>

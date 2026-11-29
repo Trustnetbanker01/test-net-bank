@@ -45,7 +45,7 @@ export function AtmCard({
     <div className="trust-atm-stage w-full" data-tour="home-card">
       <article
         className={cn(
-          "trust-virtual-card trust-virtual-card--float relative w-full overflow-hidden text-white",
+          "trust-virtual-card trust-virtual-card--float trust-spectacle-tilt trust-virtual-card--holo relative w-full overflow-hidden text-white",
           variant === "mobile" && "min-h-[200px] sm:min-h-[218px]",
           variant === "desktop" && "min-h-[248px] xl:min-h-[268px]",
           !variant && "min-h-[200px] sm:min-h-[218px] lg:min-h-[248px] xl:min-h-[268px]",
@@ -115,13 +115,11 @@ export function AtmCard({
               <span className="trust-pan-group tracking-[0.18em] sm:tracking-[0.22em]">{last4}</span>
             </p>
           ) : null}
-          {!hasCard && !last4 ? (
-            <p className="mt-2 text-xs text-blue-100/90">
-              <Link href="/dashboard/cards" className="font-semibold underline underline-offset-2">
-                {t("Create new card")}
-              </Link>
-            </p>
-          ) : null}
+          <p className="mt-2 text-xs text-blue-100/90">
+            <Link href="/dashboard/cards" className="font-semibold underline underline-offset-2">
+              {hasCard ? t("Manage cards") : t("Create new card")}
+            </Link>
+          </p>
 
           {displayName ? (
             <p className="mt-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-blue-100/95">

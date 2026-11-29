@@ -47,11 +47,20 @@ export function SupportCenter({ desk = false }: { desk?: boolean }) {
       <section>
         <h2>{t("How can we help?")}</h2>
         <p className="lede">
-          {t("Chat on WhatsApp or send a note from this page. Replies come from {email}.", {
+          {t("Start a live chat, or send a note from this page. Replies come from {email}.", {
             email: CONTACT_EMAIL,
           })}
         </p>
         <dl className="channels">
+          <div>
+            <dt>{t("Live chat")}</dt>
+            <dd>
+              <button type="button" className="text-button" onClick={() => openLiveChat()}>
+                {t("Start a chat")}
+              </button>
+              <span className="muted">{t("Opens tawk.to on this page.")}</span>
+            </dd>
+          </div>
           <div>
             <dt>{t("WhatsApp")}</dt>
             <dd>
@@ -66,15 +75,6 @@ export function SupportCenter({ desk = false }: { desk?: boolean }) {
             <dd>
               <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
               <span className="muted">{t("A reply within one business day.")}</span>
-            </dd>
-          </div>
-          <div>
-            <dt>{t("Web chat")}</dt>
-            <dd>
-              <button type="button" className="text-button" onClick={() => openLiveChat()}>
-                {t("Start a chat")}
-              </button>
-              <span className="muted">{t("Opens when you tap — no floating bubble.")}</span>
             </dd>
           </div>
           {desk ? null : (

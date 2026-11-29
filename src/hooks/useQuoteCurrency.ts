@@ -3,9 +3,9 @@
 import { useDisplayCurrencyCode } from "@/hooks/useDisplayMoney";
 import { useServiceCurrency } from "@/hooks/useServiceCurrency";
 
-/** Quote currency for forms — service ledger from desk, then display preference. */
+/** Default currency for forms and labels — header display currency, then service ledger. */
 export function useQuoteCurrency(): string | null {
-  const service = useServiceCurrency();
   const display = useDisplayCurrencyCode();
-  return service ?? display;
+  const service = useServiceCurrency();
+  return display ?? service;
 }

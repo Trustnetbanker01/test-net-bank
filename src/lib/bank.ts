@@ -4,7 +4,20 @@ export { currencyLabel };
 import { parseAmount } from "@/lib/money-input";
 import { isSealed } from "@/lib/sealed";
 import { dispatchHooks } from "@/lib/dispatch-hooks";
+import { scopeDesk } from "@/lib/desk-scope";
 import { currentRevision, openRemote, sealRemote, stateNeedsOpen } from "@/lib/vault-client";
+
+let deskViewerEmail: string | null = null;
+
+/** Keeps in-browser desk reads scoped to the signed-in account (members never see the full book). */
+export function setDeskViewerEmail(email: string | null) {
+  deskViewerEmail = email?.trim() ? email.trim() : null;
+}
+
+function bankForViewer(state: BankState): BankState {
+  if (typeof window === "undefined" || !deskViewerEmail) return state;
+  return scopeDesk(state, deskViewerEmail);
+}
 
 function storedText(value: unknown) {
   if (isSealed(value)) return value;
@@ -368,7 +381,7 @@ function dropStoredCopy() {
 }
 
 export function loadBank(): BankState {
-  return memory ?? emptyBank();
+  return bankForViewer(memory ?? emptyBank());
 }
 
 /** The open tab keeps the latest Firebase desk in memory. Nothing is saved in the browser. */
@@ -530,8 +543,15 @@ export function subscribeBank(fn: () => void) {
 }
 
 export function userByEmail(state: BankState, email: string) {
-  const needle = email.toLowerCase();
-  return state.users.find((user) => !user.email.startsWith("bw1.") && user.email.toLowerCase() === needle) ?? null;
+  const needle = email.trim().toLowerCase();
+  if (!needle) return null;
+  return (
+    state.users.find((user) => {
+      if (user.pendingEmail?.toLowerCase() === needle) return true;
+      if (user.email.startsWith("bw1.")) return false;
+      return user.email.toLowerCase() === needle;
+    }) ?? null
+  );
 }
 
 const LOCALE_TAGS: Record<string, string> = {
@@ -1239,14 +1259,14 @@ export async function removeCard(userId: string, cardId: string) {
 }
 
 export function notesFor(state: BankState, userId: string) {
-  return state.notes.filter((note) => !note.userId || note.userId === userId);
+  return state.notes.filter((note) => note.userId === userId);
 }
 
 export function markNotes(userId: string, read: boolean) {
   const state = loadBank();
   saveBank({
     ...state,
-    notes: state.notes.map((note) => (!note.userId || note.userId === userId ? { ...note, read } : note)),
+    notes: state.notes.map((note) => (note.userId === userId ? { ...note, read } : note)),
   });
 }
 

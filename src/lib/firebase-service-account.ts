@@ -1,4 +1,5 @@
 import { readFileSync, existsSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import "server-only";
@@ -51,6 +52,17 @@ export function loadFirebaseServiceAccount(): FirebaseServiceAccount | null {
     process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim();
   if (pathEnv) {
     cached = readAccountFile(pathEnv);
+    if (cached) return cached;
+  }
+
+  const secureDefault = path.join(
+    os.homedir(),
+    ".config",
+    "trust-net-bank",
+    "firebase-service-account.json",
+  );
+  if (existsSync(secureDefault)) {
+    cached = readAccountFile(secureDefault);
     if (cached) return cached;
   }
 

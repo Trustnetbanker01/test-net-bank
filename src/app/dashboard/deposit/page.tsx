@@ -15,8 +15,9 @@ import { Field, SelectField } from "@/components/ui/Field";
 import { useConfirm } from "@/components/ui/ConfirmProvider";
 import { postAccount } from "@/lib/flow-api";
 import { useServiceCurrency, useWalletCurrency } from "@/hooks/useServiceCurrency";
+import { useDisplayCurrencyCode } from "@/hooks/useDisplayMoney";
 import { useI18n } from "@/i18n/provider";
-import { currencyLabel } from "@/lib/currencies";
+import { currencyLabel, isMoneyCode } from "@/lib/currencies";
 import { OtpDialog } from "@/components/security/OtpDialog";
 import { usePendingOtpGate } from "@/hooks/usePendingOtpGate";
 import { addFundsSchema, recordFromFormData, validateForm } from "@/lib/validation";
@@ -25,9 +26,15 @@ function AddFundsForm() {
   const router = useRouter();
   const { t } = useI18n();
   const { refresh } = useDesk();
-  const homeCurrency = useServiceCurrency();
-  const walletCurrency = useWalletCurrency();
+  const deskHomeCurrency = useServiceCurrency();
+  const deskWalletCurrency = useWalletCurrency();
+  const displayCurrency = useDisplayCurrencyCode();
   const { user } = useAccount();
+  const profileCurrency =
+    user?.displayCurrency && isMoneyCode(user.displayCurrency) ? user.displayCurrency : null;
+  const activeCurrency = displayCurrency ?? profileCurrency;
+  const homeCurrency = activeCurrency ?? deskHomeCurrency;
+  const walletCurrency = activeCurrency ?? deskWalletCurrency;
   const confirm = useConfirm();
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");

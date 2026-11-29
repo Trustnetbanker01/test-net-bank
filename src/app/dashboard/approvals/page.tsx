@@ -1,25 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { PageFrame } from "@/components/trust/PageFrame";
-import { OtpDialog } from "@/components/security/OtpDialog";
-import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { ListCard } from "@/components/ui/ListCard";
-import { StatusChip } from "@/components/ui/StatusChip";
-import { formatOtpCountdown, otpRemainingMs } from "@/lib/otp-security";
-import { formatDate } from "@/lib/format";
+import { useEffect, useState } from "react";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { CopyButton } from "@/components/copy-button";
+import { OtpDialog } from "@/components/otp-dialog";
+import { OtpIssuedDialog } from "@/components/otp-issued-dialog";
+import { ReceiptDialog } from "@/components/receipt-dialog";
+import { toast } from "@/components/toast";
+import { useAccount } from "@/components/use-account";
 import { useI18n } from "@/i18n/provider";
-
-type ApprovalRow = {
-  id: string;
-  kind: string;
-  status: string;
-  summary: string;
-  otpIssued: boolean;
-  otpExpiresAt: string;
-  createdAt: string;
-};
+import {
+  formatOtpCountdown,
+  otpRemainingMs,
+  when,
+  type BankApproval,
+  type BankTx,
+} from "@/lib/bank";
+import { useFormatLedgerMoney } from "@/hooks/useDisplayMoney";
+import { postAccount } from "@/lib/flow-api";
 
 function RowTimer({ expiresAt }: { expiresAt: string }) {
   const { t } = useI18n();
@@ -28,91 +26,258 @@ function RowTimer({ expiresAt }: { expiresAt: string }) {
     const tick = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(tick);
   }, [expiresAt]);
-  const remaining = otpRemainingMs(new Date(expiresAt), now);
-  if (remaining <= 0) return <span className="text-red-600">{t("Expired")}</span>;
-  return <span className="trust-mono">{formatOtpCountdown(new Date(expiresAt), now)}</span>;
+  const remaining = otpRemainingMs(expiresAt, now);
+  if (remaining <= 0) return <span className="form-error">{t("Expired")}</span>;
+  return <span className="mono">{t("OTP {time}", { time: formatOtpCountdown(expiresAt, now) })}</span>;
 }
 
 export default function ApprovalsPage() {
-  const { t } = useI18n();
-  const [rows, setRows] = useState<ApprovalRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { state, user } = useAccount();
+  const { t, locale } = useI18n();
+  const formatLedger = useFormatLedgerMoney();
+  const [ask, setAsk] = useState<{ id: string; holder: string } | null>(null);
+  const [issued, setIssued] = useState<{ code: string; holder: string } | null>(null);
   const [otp, setOtp] = useState<{ id: string; expiresAt: string } | null>(null);
   const [otpOpen, setOtpOpen] = useState(false);
+  const [receipt, setReceipt] = useState<BankTx | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
-  const load = useCallback(() => {
-    setLoading(true);
-    void fetch("/api/approvals", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d) => setRows(d.approvals ?? []))
-      .finally(() => setLoading(false));
-  }, []);
+  if (!state || !user) return <div className="app-hold" />;
+  const mine = user.role === "admin" ? state.approvals : state.approvals.filter((item) => item.userId === user.id);
+  const waiting = mine.filter((item) => item.status === "pending");
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  function totalOf(item: BankApproval) {
+    if (item.kind === "card") return formatLedger(0, item.currency);
+    if (item.kind === "deposit") return formatLedger(Math.max(0, item.amount - item.fee), item.currency);
+    return formatLedger(item.amount + item.fee, item.currency);
+  }
 
-  const waiting = rows.filter((r) => r.status === "PENDING");
+  function txFor(item: BankApproval) {
+    const desk = state;
+    if (!desk) return null;
+    if (item.txId) {
+      const exact = desk.txs.find((tx) => tx.id === item.txId);
+      if (exact) return exact;
+    }
+    return (
+      desk.txs.find(
+        (tx) => tx.approvalId === item.id && tx.userId === item.userId,
+      ) ?? null
+    );
+  }
+
+  function openItem(item: BankApproval) {
+    if (item.status !== "pending") {
+      const linked = txFor(item);
+      if (linked) setReceipt(linked);
+      return;
+    }
+    const expiresAt = item.otpExpiresAt ?? txFor(item)?.otpExpiresAt;
+    const linked = txFor(item);
+    if (linked) {
+      setReceipt(linked);
+      return;
+    }
+    if (expiresAt) {
+      setOtp({ id: item.id, expiresAt });
+      setOtpOpen(true);
+      return;
+    }
+    toast(t("That OTP request is no longer waiting."));
+  }
+
+  function openOtpFor(item: BankApproval) {
+    const expiresAt = item.otpExpiresAt ?? txFor(item)?.otpExpiresAt;
+    if (!expiresAt) {
+      toast(t("That OTP request is no longer waiting."));
+      return;
+    }
+    setReceipt(null);
+    setOtp({ id: item.id, expiresAt });
+    setOtpOpen(true);
+  }
 
   return (
-    <PageFrame
-      title="Waiting for OTP"
-      subtitle="Every action waits here until you enter the 6-digit OTP an admin creates. Nothing moves until then."
-      wide
-    >
-      {loading ? (
-        <div className="h-24 animate-pulse rounded-[8px] bg-trust-chrome-muted" aria-busy />
-      ) : waiting.length === 0 ? (
-        <EmptyState
-          title="No pending security checks"
-          description="When you send money, pay a bill, or change balances, they appear here until OTP is verified."
-        />
-      ) : (
-        <ul className="space-y-3">
-          {waiting.map((item) => (
-            <ListCard key={item.id}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-semibold text-foreground">{item.summary}</p>
-                  <p className="trust-caption mt-1">
-                    {item.kind.replace(/_/g, " ")} · {formatDate(item.createdAt)}
-                  </p>
-                  <p className="trust-caption mt-1">
-                    {item.otpIssued ? t("OTP created — enter it below") : t("Ask admin for OTP")}
-                  </p>
-                  <p className="trust-mono mt-1 text-xs">
-                    {t("Expires")}: <RowTimer expiresAt={item.otpExpiresAt} />
-                  </p>
+    <div className="app-pad">
+      <header className="app-intro">
+        <p className="kicker">{t("Approvals")}</p>
+        <h1>{t("Waiting for OTP")}</h1>
+        <p className="lede">
+          {t("Every transaction waits here for security. Tap a pending item to open its receipt, then continue with the admin OTP.")}
+        </p>
+      </header>
+      {waiting.length === 0 ? <p className="muted">{t("No transfers waiting.")}</p> : null}
+      <ul className="tx-list approval-list">
+        {mine.map((item) => (
+          <li key={item.id} className="approval-row">
+            <button type="button" className="tx-button approval-row-main" onClick={() => openItem(item)}>
+              <span className="tx-main">
+                <div>
+                  <strong>{item.holder}</strong>
+                  <span className="muted">
+                    {t(
+                      item.status === "pending"
+                        ? "Pending"
+                        : item.status === "approved"
+                          ? "Approved"
+                          : item.status === "expired"
+                            ? "Expired"
+                            : "Declined",
+                    )}{" "}
+                    · {when(item.at, locale)}
+                    {item.kind === "card"
+                      ? ` · ${t("Card")}`
+                      : item.kind === "deposit"
+                        ? ` · ${t("Deposit")}`
+                        : item.kind === "exchange"
+                          ? ` · ${t("Exchange")}`
+                          : ""}
+                  </span>
+                  {item.status === "pending" && item.otpExpiresAt ? (
+                    <span className="approval-row-timer muted">
+                      <RowTimer expiresAt={item.otpExpiresAt} />
+                    </span>
+                  ) : null}
                 </div>
-                <div className="flex flex-col items-end gap-2">
-                  <StatusChip status={item.status} />
-                  <Button
+              </span>
+              <span className="mono approval-row-amount">{totalOf(item)}</span>
+            </button>
+            {item.otpCode && user.role === "admin" ? (
+              <div className="approval-otp-chip">
+                <span className="muted">{t("OTP")}</span>
+                <span className="mono approval-otp-value">{item.otpCode}</span>
+                <CopyButton value={item.otpCode} label="Copy" />
+              </div>
+            ) : null}
+            {item.status === "pending" ? (
+              <div className="user-actions approval-row-actions">
+                {user.role === "admin" ? (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      disabled={busyId === item.id}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setBusyId(item.id);
+                        void postAccount<{ code?: string; error?: string }>(`approvals/${item.id}/otp`, {}).then(
+                          (result) => {
+                            setBusyId(null);
+                            if (result.error) {
+                              toast(t(result.error));
+                              return;
+                            }
+                            const code = result.body?.code;
+                            if (!code) {
+                              toast(t(result.body?.error || "The request failed."));
+                              return;
+                            }
+                            setIssued({ code, holder: item.holder });
+                            toast(t("OTP created."));
+                          },
+                        );
+                      }}
+                    >
+                      {item.otpCode ? t("New OTP") : t("Create OTP")}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setAsk({ id: item.id, holder: item.holder });
+                      }}
+                    >
+                      {t("Decline")}
+                    </button>
+                  </>
+                ) : (
+                  <button
                     type="button"
-                    onClick={() => {
-                      setOtp({ id: item.id, expiresAt: item.otpExpiresAt });
-                      setOtpOpen(true);
+                    className="btn btn-primary btn-sm"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      openOtpFor(item);
                     }}
                   >
-                    {t("Enter OTP")}
-                  </Button>
-                </div>
+                    {t("Get OTP from admin")}
+                  </button>
+                )}
               </div>
-            </ListCard>
-          ))}
-        </ul>
-      )}
-
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      <ConfirmDialog
+        open={ask !== null}
+        title={t("Decline this transfer?")}
+        body={t("The transfer to {holder} stays off the balance.", { holder: ask?.holder ?? "" })}
+        confirmLabel={t("Decline")}
+        onClose={() => setAsk(null)}
+        onConfirm={() => {
+          if (!ask) return;
+          const choice = ask;
+          setAsk(null);
+          void postAccount("approvals/" + choice.id, { approve: false }).then((result) => {
+            if (result.error) {
+              toast(t(result.error));
+              return;
+            }
+            toast(t("Declined."));
+          });
+        }}
+      />
+      {user.role === "admin" ? (
+        <OtpIssuedDialog
+          open={issued !== null}
+          holder={issued?.holder ?? ""}
+          code={issued?.code ?? ""}
+          onClose={() => setIssued(null)}
+        />
+      ) : null}
+      <ReceiptDialog
+        tx={receipt}
+        name={user.name}
+        email={user.email}
+        onClose={() => setReceipt(null)}
+        otpExpiresAt={
+          receipt
+            ? state.approvals.find((item) => item.id === receipt.approvalId)?.otpExpiresAt ??
+              receipt.otpExpiresAt ??
+              null
+            : null
+        }
+        onContinueOtp={
+          receipt?.status === "pending" && receipt.approvalId
+            ? () => {
+                const row = state.approvals.find(
+                  (item) => item.id === receipt.approvalId && item.status === "pending",
+                );
+                const expiresAt = row?.otpExpiresAt ?? receipt.otpExpiresAt;
+                if (!row || !expiresAt) {
+                  toast(t("That OTP request is no longer waiting."));
+                  return;
+                }
+                setReceipt(null);
+                setOtp({ id: row.id, expiresAt });
+                setOtpOpen(true);
+              }
+            : undefined
+        }
+      />
       <OtpDialog
-        open={otpOpen}
+        open={otpOpen && otp !== null}
         approvalId={otp?.id ?? null}
         expiresAt={otp?.expiresAt ?? null}
+        title={t("Get OTP from admin")}
+        body={t("For security purposes, get the 6-digit OTP from an admin. This security check expires in 24 hours.")}
         onClose={() => setOtpOpen(false)}
         onVerified={() => {
           setOtpOpen(false);
           setOtp(null);
-          load();
+          toast(t("OTP accepted."));
         }}
       />
-    </PageFrame>
+    </div>
   );
 }

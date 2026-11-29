@@ -5,55 +5,68 @@ import { useRouter } from "next/navigation";
 import { CurrencySelect } from "@/components/CurrencySelect";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
+import { useAccount } from "@/components/use-account";
 import { useDesk } from "@/components/desk-provider";
 import { useServiceCurrency } from "@/hooks/useServiceCurrency";
 import { useI18n } from "@/i18n/provider";
-import { CURRENCIES, currencyLabel, isMoneyCode } from "@/lib/currencies";
+import { CURRENCIES, currencyLabel, isMoneyCode, type MoneyCode } from "@/lib/currencies";
+import { persistDisplayCurrencyToDesk } from "@/lib/persist-display-currency";
+
+function currentHomeCode(
+  displayCurrency: string | undefined,
+  serviceCurrency: string | null,
+): MoneyCode | null {
+  if (displayCurrency && isMoneyCode(displayCurrency)) return displayCurrency;
+  if (serviceCurrency && isMoneyCode(serviceCurrency)) return serviceCurrency;
+  return "USD";
+}
 
 export function HomeCurrencySettings() {
   const router = useRouter();
   const { t, setDisplayCurrency } = useI18n();
+  const { user } = useAccount();
   const { refresh } = useDesk();
   const serviceCurrency = useServiceCurrency();
-  const [homeCurrency, setHomeCurrency] = useState("");
+  const savedCode = currentHomeCode(user?.displayCurrency, serviceCurrency);
+  const [homeCurrency, setHomeCurrency] = useState<MoneyCode>("USD");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (serviceCurrency && isMoneyCode(serviceCurrency)) {
-      setHomeCurrency(serviceCurrency);
-    }
-  }, [serviceCurrency]);
+    if (savedCode) setHomeCurrency(savedCode);
+  }, [savedCode]);
 
   async function onSave() {
-    if (!serviceCurrency) return;
+    if (!user || !savedCode) return;
+    if (!isMoneyCode(homeCurrency)) {
+      setError(t("Choose a currency."));
+      return;
+    }
+    if (homeCurrency === savedCode) return;
+
     setMessage("");
     setError("");
     setSaving(true);
     try {
-      const res = await fetch("/api/accounts/currency", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ currency: homeCurrency }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error ?? "Could not update currency.");
+      const result = await persistDisplayCurrencyToDesk(homeCurrency, user.id);
+      if (!result.ok) {
+        setError(t(result.error));
         return;
       }
+
       setDisplayCurrency(homeCurrency);
       setMessage(t("Home currency updated."));
       await refresh();
       router.refresh();
     } catch {
-      setError("Could not update currency.");
+      setError(t("Could not update currency."));
     } finally {
       setSaving(false);
     }
   }
 
-  if (!serviceCurrency || !homeCurrency) {
+  if (!user || !savedCode) {
     return (
       <div className="animate-pulse space-y-3" aria-busy>
         <div className="h-5 w-48 rounded bg-trust-chrome-muted" />
@@ -74,7 +87,9 @@ export function HomeCurrencySettings() {
         <CurrencySelect
           label={t("Currency")}
           value={homeCurrency}
-          onChange={setHomeCurrency}
+          onChange={(code) => {
+            if (isMoneyCode(code)) setHomeCurrency(code);
+          }}
           options={CURRENCIES.map((item) => ({
             code: item.code,
             label: `${item.code} — ${currencyLabel(item.code)}`,
@@ -88,7 +103,7 @@ export function HomeCurrencySettings() {
         variant="secondary"
         className="mt-3"
         busy={saving}
-        disabled={homeCurrency === serviceCurrency}
+        disabled={homeCurrency === savedCode}
         onClick={() => void onSave()}
       >
         {t("Update home currency")}

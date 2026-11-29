@@ -1,13 +1,12 @@
 "use client";
 
-import { CurrencySelect } from "@/components/CurrencySelect";
+import { DisplayCurrencyToggle } from "@/components/DisplayCurrencyToggle";
 import { HomeCurrencySettings } from "@/components/HomeCurrencySettings";
 import { LanguageSelect } from "@/components/LanguageSelect";
-import { CURRENCIES, currencyLabel } from "@/lib/currencies";
 import { useI18n } from "@/i18n/provider";
 
 export function LocaleCurrencyPreferences({ embedded }: { embedded?: boolean }) {
-  const { t, displayCurrency, setDisplayCurrency } = useI18n();
+  const { t } = useI18n();
 
   const body = (
     <>
@@ -19,15 +18,7 @@ export function LocaleCurrencyPreferences({ embedded }: { embedded?: boolean }) 
           {t("Balances and amounts can show in this currency where supported.")}
         </p>
         <div className="mt-3">
-          <CurrencySelect
-            label={t("Currency")}
-            value={displayCurrency}
-            onChange={setDisplayCurrency}
-            options={CURRENCIES.map((item) => ({
-              code: item.code,
-              label: `${item.code} — ${currencyLabel(item.code)}`,
-            }))}
-          />
+          <DisplayCurrencyToggle />
         </div>
       </div>
     </>
