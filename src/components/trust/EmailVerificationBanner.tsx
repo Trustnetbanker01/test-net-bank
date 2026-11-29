@@ -46,8 +46,8 @@ export function EmailVerificationBanner({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <span>{copy}</span>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="secondary" disabled={loading} onClick={resend}>
-              {loading ? "Sending…" : "Resend email"}
+            <Button type="button" variant="secondary" busy={loading} fullWidth={false} onClick={resend}>
+              Resend email
             </Button>
             <Link
               href="/verify-email/pending"

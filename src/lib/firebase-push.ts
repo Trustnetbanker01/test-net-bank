@@ -34,9 +34,17 @@ export async function bindFirebasePush(userId: string) {
     messaging.onRegistered(instance, (id) => rememberPushToken(userId, id)),
     messaging.onMessage(instance, (payload) => {
       const data = payload.data ?? {};
-      const title = data.title || payload.notification?.title || "Blackworld";
+      const title = data.title || payload.notification?.title || "TrustNet Bank";
       const body = data.body || payload.notification?.body || "";
-      void showPush(title, body, data.tag || payload.messageId || "firebase", data.url || "/dashboard/notifications");
+      const href = data.url || "/dashboard/notifications";
+      const tag = data.tag || payload.messageId || "firebase";
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        void import("@/components/toast").then(({ toast }) =>
+          toast({ title, body, href }),
+        );
+        return;
+      }
+      void showPush(title, body, tag, href);
     }),
   ];
   stopListen = () => {

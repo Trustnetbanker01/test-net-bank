@@ -5,8 +5,12 @@ import { useRouter } from "next/navigation";
 import { PageFrame } from "@/components/trust/PageFrame";
 import { DeskMoneyGate } from "@/components/trust/DeskMoneyGate";
 import { useDesk } from "@/components/desk-provider";
+import { OtpPendingBar } from "@/components/trust/OtpPendingBar";
+import { toast } from "@/components/toast";
+import { useAccount } from "@/components/use-account";
 import { AlertBanner } from "@/components/ui/AlertBanner";
-import { Button } from "@/components/ui/Button";
+import { BusyActionButton } from "@/components/ui/BusyActionButton";
+import { postAccount } from "@/lib/flow-api";
 import { BankNameSelect } from "@/components/BankNameSelect";
 import { CurrencySelect } from "@/components/CurrencySelect";
 import { Field } from "@/components/ui/Field";
@@ -31,6 +35,8 @@ function TransferFormInner() {
   const [swift, setSwift] = useState("");
   const [senderName, setSenderName] = useState("");
   const [heldTransferId, setHeldTransferId] = useState<string | null>(null);
+  const [pin, setPin] = useState("");
+  const { user } = useAccount();
   const otpGate = usePendingOtpGate();
 
   const currencyOptions = useMemo(() => CURRENCIES, []);
@@ -83,31 +89,43 @@ function TransferFormInner() {
       }),
       confirmLabel: "Submit transfer",
     });
-    if (!ok) return;
-
-    setLoading(true);
-    const res = await fetch("/api/transfers", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...check.data,
-        bankName: bankName || bank,
-        swiftCode: check.data.swiftCode || swift || undefined,
-        currency: check.data.currency,
-      }),
-    });
-    const data = await res.json();
-    setLoading(false);
-    if (!res.ok) {
-      setError(data.error ?? "Transfer failed");
+    if (!ok || !user) return;
+    if (pin !== user.pin) {
+      const message = t("PIN does not match this account.");
+      setError(message);
+      toast(message);
       return;
     }
-    if (otpGate.tryOpen(data)) {
-      setHeldTransferId(data.transfer?.id ?? null);
+
+    setLoading(true);
+    const result = await postAccount<{
+      status?: string;
+      id?: string;
+      txId?: string;
+      expiresAt?: string;
+    }>("payments", {
+      holder: recipientName,
+      bank: bankName,
+      account: String(check.data.recipientAccount ?? ""),
+      routing: String(check.data.routingNumber ?? ""),
+      swift: check.data.swiftCode || swift || "",
+      note: String(check.data.remark ?? ""),
+      amount: Number(amount),
+      currency: cur,
+    });
+    setLoading(false);
+    if (result.error) {
+      setError(t(result.error));
+      return;
+    }
+    if (otpGate.tryOpen(result.body)) {
+      toast(t("For security purposes, get the OTP from an admin."));
+      setHeldTransferId(result.body?.txId ?? result.body?.id ?? null);
       return;
     }
     await refresh();
-    router.push(`/dashboard/receipt/${data.transfer.id}`);
+    if (result.body?.txId) router.push(`/dashboard/receipt/${result.body.txId}`);
+    else router.push("/dashboard/approvals");
     router.refresh();
   }
 
@@ -169,11 +187,24 @@ function TransferFormInner() {
           onChange={(e) => setSwift(e.target.value)}
         />
         <Field label="Remark" name="remark" className="md:col-span-2" />
+        <Field
+          label="Transfer PIN (4 digits)"
+          name="pin"
+          type="password"
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={4}
+          value={pin}
+          onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+          className="md:col-span-2"
+          required
+        />
         <div className="space-y-3 md:col-span-2">
           {error && <AlertBanner variant="error">{error}</AlertBanner>}
-          <Button type="submit" disabled={loading} aria-busy={loading}>
-            {loading ? "Submitting…" : "Submit transfer"}
-          </Button>
+          <OtpPendingBar waiting={otpGate.waiting} onOpenOtp={otpGate.reopen} />
+          <BusyActionButton type="submit" busy={loading}>
+            Submit transfer
+          </BusyActionButton>
         </div>
       </form>
       <OtpDialog

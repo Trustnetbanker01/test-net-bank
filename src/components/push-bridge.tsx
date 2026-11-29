@@ -11,6 +11,7 @@ import {
   subscribeBank,
   userByEmail,
 } from "@/lib/bank";
+import { toast } from "@/components/toast";
 import { bindFirebasePush } from "@/lib/firebase-push";
 import {
   noteAllowsPush,
@@ -49,17 +50,24 @@ export function PushBridge() {
           !note.read && !seen.current?.has(note.id) && !noteIsQuiet(note.id),
       );
       for (const note of notes) seen.current.add(note.id);
-      if (!session || !user || pushStatus() !== "on" || fresh.length === 0)
-        return;
+      if (!session || !user || fresh.length === 0) return;
       const alerts = user ? alertsOf(user) : null;
+      const visible =
+        typeof document !== "undefined" &&
+        document.visibilityState === "visible";
       for (const note of fresh) {
         if (alerts && !noteAllowsPush(note, alerts)) continue;
-        showPush(
-          t(note.title),
-          t(note.body),
-          note.id,
-          noteOpenHref(state, note, { id: user.id, role: user.role }),
-        ).catch(() => undefined);
+        const title = t(note.title);
+        const body = t(note.body);
+        const href = noteOpenHref(state, note, {
+          id: user.id,
+          role: user.role,
+        });
+        if (visible) {
+          toast({ title, body, href });
+        } else if (pushStatus() === "on") {
+          showPush(title, body, note.id, href).catch(() => undefined);
+        }
       }
     };
     read();

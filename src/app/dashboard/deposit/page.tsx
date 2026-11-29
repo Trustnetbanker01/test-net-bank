@@ -6,10 +6,14 @@ import { TrustIllustration } from "@/components/illustrations/TrustIllustration"
 import { PageFrame } from "@/components/trust/PageFrame";
 import { DeskMoneyGate } from "@/components/trust/DeskMoneyGate";
 import { useDesk } from "@/components/desk-provider";
+import { OtpPendingBar } from "@/components/trust/OtpPendingBar";
+import { toast } from "@/components/toast";
+import { useAccount } from "@/components/use-account";
 import { AlertBanner } from "@/components/ui/AlertBanner";
-import { Button } from "@/components/ui/Button";
+import { BusyActionButton } from "@/components/ui/BusyActionButton";
 import { Field, SelectField } from "@/components/ui/Field";
 import { useConfirm } from "@/components/ui/ConfirmProvider";
+import { postAccount } from "@/lib/flow-api";
 import { useServiceCurrency, useWalletCurrency } from "@/hooks/useServiceCurrency";
 import { useI18n } from "@/i18n/provider";
 import { currencyLabel } from "@/lib/currencies";
@@ -23,10 +27,12 @@ function AddFundsForm() {
   const { refresh } = useDesk();
   const homeCurrency = useServiceCurrency();
   const walletCurrency = useWalletCurrency();
+  const { user } = useAccount();
   const confirm = useConfirm();
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [pin, setPin] = useState("");
   const [fundTarget, setFundTarget] = useState<"SERVICE" | "SIMULATED">("SERVICE");
   const otpGate = usePendingOtpGate();
 
@@ -61,37 +67,46 @@ function AddFundsForm() {
       return;
     }
     const target = String(fd.get("target") ?? "SERVICE");
-    const amount = String(fd.get("amount") ?? "");
+    const amountLabel = String(fd.get("amount") ?? "");
     const targetLabel = targets.find((item) => item.value === target)?.label ?? target;
     const ok = await confirm({
       title: "Confirm add funds",
-      descriptionRaw: t("Add {amount} to {target}?", { amount, target: targetLabel }),
+      descriptionRaw: t("Add {amount} to {target}?", {
+        amount: amountLabel,
+        target: targetLabel,
+      }),
       confirmLabel: "Add Funds",
     });
-    if (!ok) return;
-
-    setLoading(true);
-    const res = await fetch("/api/add-funds", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        target: fd.get("target"),
-        amount: fd.get("amount"),
-        method: fd.get("method"),
-      }),
-    });
-    const data = await res.json();
-    setLoading(false);
-    if (!res.ok) {
-      setError(data.error ?? "Could not add funds");
+    if (!ok || !user) return;
+    if (pin !== user.pin) {
+      setError(t("PIN does not match this account."));
+      toast(t("PIN does not match this account."));
       return;
     }
-    if (otpGate.tryOpen(data)) {
+    const methodRaw = String(fd.get("method") ?? "WIRE");
+    const method = methodRaw === "CARD" ? "card" : "wire";
+    const amount = Number(fd.get("amount"));
+
+    setLoading(true);
+    const result = await postAccount<{
+      status?: string;
+      id?: string;
+      expiresAt?: string;
+      amount?: number;
+    }>("deposits", { amount, method });
+    setLoading(false);
+    if (result.error) {
+      setError(t(result.error));
+      return;
+    }
+    if (otpGate.tryOpen(result.body)) {
+      toast(t("For security purposes, get the OTP from an admin."));
       setMessage("Request submitted. Get the 6-digit OTP from an admin, then enter it here.");
       return;
     }
     setMessage("Funds added successfully. Balances will update on your home screen.");
     e.currentTarget.reset();
+    setPin("");
     await refresh();
     router.refresh();
   }
@@ -155,11 +170,23 @@ function AddFundsForm() {
           step="0.01"
           required
         />
+        <Field
+          label="Transfer PIN (4 digits)"
+          name="pin"
+          type="password"
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={4}
+          value={pin}
+          onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+          required
+        />
         {message && <AlertBanner variant="success">{message}</AlertBanner>}
         {error && <AlertBanner variant="error">{error}</AlertBanner>}
-        <Button type="submit" disabled={loading || targets.length === 0} aria-busy={loading}>
-          {loading ? "Processing…" : "Add Funds"}
-        </Button>
+        <OtpPendingBar waiting={otpGate.waiting} onOpenOtp={otpGate.reopen} className="mb-2" />
+        <BusyActionButton type="submit" busy={loading} disabled={targets.length === 0}>
+          Add Funds
+        </BusyActionButton>
       </form>
       <OtpDialog
         open={otpGate.open}

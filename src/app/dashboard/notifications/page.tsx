@@ -6,6 +6,7 @@ import { ListCard } from "@/components/ui/ListCard";
 import { useAccount } from "@/components/use-account";
 import { notesFor } from "@/lib/bank";
 import { formatDate } from "@/lib/format";
+import { AlertSubscribeCard } from "./alert-subscribe";
 
 export default function NotificationsPage() {
   const { state, user } = useAccount();
@@ -15,6 +16,7 @@ export default function NotificationsPage() {
 
   return (
     <PageFrame title="Alerts" subtitle="Account notifications" wide>
+      <AlertSubscribeCard userId={user.id} />
       {items.length === 0 ? (
         <EmptyState title="No alerts" description="Notifications about your account appear here." />
       ) : (

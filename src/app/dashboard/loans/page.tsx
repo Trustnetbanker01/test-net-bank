@@ -2,87 +2,112 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { PageFrame } from "@/components/trust/PageFrame";
+import { OtpPendingBar } from "@/components/trust/OtpPendingBar";
+import { DeskMoneyGate } from "@/components/trust/DeskMoneyGate";
+import { toast } from "@/components/toast";
+import { useAccount } from "@/components/use-account";
 import { AlertBanner } from "@/components/ui/AlertBanner";
-import { Button } from "@/components/ui/Button";
+import { BusyActionButton } from "@/components/ui/BusyActionButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { ListCard } from "@/components/ui/ListCard";
 import { StatusChip } from "@/components/ui/StatusChip";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useConfirm } from "@/components/ui/ConfirmProvider";
-import { DeskMoneyGate } from "@/components/trust/DeskMoneyGate";
 import { useServiceCurrency } from "@/hooks/useServiceCurrency";
 import { OtpDialog } from "@/components/security/OtpDialog";
 import { usePendingOtpGate } from "@/hooks/usePendingOtpGate";
 import { useI18n } from "@/i18n/provider";
-
-type Loan = {
-  id: string;
-  amount: number;
-  purpose: string;
-  tenure: number;
-  status: string;
-  createdAt: string;
-};
+import { postAccount } from "@/lib/flow-api";
+import { loadLoans, newLoanId, saveLoans, type LoanRequest } from "@/lib/loan-ui";
 
 function LoansContent() {
   const { t } = useI18n();
+  const { user } = useAccount();
   const loanCurrency = useServiceCurrency();
   const confirm = useConfirm();
-  const [loans, setLoans] = useState<Loan[]>([]);
+  const [loans, setLoans] = useState<LoanRequest[]>([]);
   const [message, setMessage] = useState("");
   const [messageOk, setMessageOk] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [pin, setPin] = useState("");
+  const [pendingLoan, setPendingLoan] = useState<{
+    amount: number;
+    purpose: string;
+    tenure: number;
+  } | null>(null);
   const otpGate = usePendingOtpGate();
 
   useEffect(() => {
-    fetch("/api/loans")
-      .then((r) => r.json())
-      .then((d) => setLoans(d.loans ?? []));
-  }, []);
+    if (!user) return;
+    setLoans(loadLoans(user.id));
+  }, [user]);
 
   async function requestLoan(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!user) return;
     setMessage("");
     const fd = new FormData(e.currentTarget);
     const amount = String(fd.get("amount") ?? "");
     const tenure = String(fd.get("tenure") ?? "");
+    const purpose = String(fd.get("purpose") ?? "").trim();
     const ok = await confirm({
       title: "Confirm loan request",
-      descriptionRaw: t("Request {amount} for {months} months? We will review this request.", {
+      descriptionRaw: t("Request {amount} for {months} months? An admin OTP is required.", {
         amount: formatMoney(Number(amount), loanCurrency ?? ""),
         months: tenure,
       }),
       confirmLabel: "Submit request",
     });
     if (!ok) return;
-
-    setLoading(true);
-    const res = await fetch("/api/loans", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        amount: fd.get("amount"),
-        purpose: fd.get("purpose"),
-        tenure: fd.get("tenure"),
-      }),
-    });
-    setLoading(false);
-    if (!res.ok) {
+    if (pin !== user.pin) {
       setMessageOk(false);
-      setMessage("Could not submit loan request. Check your details and try again.");
+      setMessage(t("PIN does not match this account."));
+      toast(t("PIN does not match this account."));
       return;
     }
-    const data = await res.json();
-    if (otpGate.tryOpen(data)) {
+
+    setLoading(true);
+    const result = await postAccount<{ status?: string; id?: string; expiresAt?: string }>(
+      "loan-applications",
+      {
+        amount: Number(amount),
+        purpose,
+        tenure: Number(tenure),
+      },
+    );
+    setLoading(false);
+    if (result.error) {
+      setMessageOk(false);
+      setMessage(t(result.error));
+      return;
+    }
+    if (otpGate.tryOpen(result.body)) {
+      setPendingLoan({
+        amount: Number(amount),
+        purpose,
+        tenure: Number(tenure),
+      });
+      toast(t("For security purposes, get the OTP from an admin."));
       setMessageOk(true);
       setMessage("Request queued. Get the 6-digit OTP from an admin to submit.");
       return;
     }
+    const row: LoanRequest = {
+      id: newLoanId(),
+      amount: Number(amount),
+      purpose,
+      tenure: Number(tenure),
+      status: "REQUESTED",
+      createdAt: new Date().toISOString(),
+    };
+    const next = [row, ...loans];
+    setLoans(next);
+    saveLoans(user.id, next);
+    e.currentTarget.reset();
+    setPin("");
     setMessageOk(true);
     setMessage("Loan request submitted. We will notify you when it is reviewed.");
-    setLoans((prev) => [data.loan, ...prev]);
-    e.currentTarget.reset();
   }
 
   if (!loanCurrency) return null;
@@ -102,12 +127,24 @@ function LoansContent() {
           />
           <Field label="Purpose" name="purpose" required />
           <Field label="Tenure (months)" name="tenure" type="number" min="1" max="60" required />
+          <Field
+            label="Transfer PIN (4 digits)"
+            name="pin"
+            type="password"
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={4}
+            value={pin}
+            onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+            required
+          />
           {message && (
             <AlertBanner variant={messageOk ? "success" : "error"}>{message}</AlertBanner>
           )}
-          <Button type="submit" disabled={loading} aria-busy={loading}>
-            {loading ? "Submitting…" : "Submit request"}
-          </Button>
+          <OtpPendingBar waiting={otpGate.waiting} onOpenOtp={otpGate.reopen} className="my-2" />
+          <BusyActionButton type="submit" busy={loading}>
+            Submit request
+          </BusyActionButton>
         </form>
 
         <div>
@@ -119,18 +156,18 @@ function LoansContent() {
               description="Submit a request to see it here."
             />
           ) : (
-            <ul className="space-y-3 text-sm">
+            <ul className="space-y-2">
               {loans.map((loan) => (
-                <ListCard key={loan.id}>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="trust-money font-semibold text-foreground">
+                <ListCard key={loan.id} className="list-none">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="trust-money font-semibold">
                       {formatMoney(loan.amount, loanCurrency)}
                     </p>
                     <StatusChip status={loan.status} />
                   </div>
                   <p className="mt-2 text-foreground/90">{loan.purpose}</p>
                   <p className="trust-caption mt-1">
-                    {loan.tenure} months · {formatDate(loan.createdAt)}
+                    {loan.tenure} {t("months")} · {formatDate(loan.createdAt)}
                   </p>
                 </ListCard>
               ))}
@@ -143,12 +180,21 @@ function LoansContent() {
         approvalId={otpGate.otp?.id ?? null}
         expiresAt={otpGate.otp?.expiresAt ?? null}
         onClose={otpGate.close}
-        onVerified={async () => {
+        onVerified={() => {
+          if (!user || !pendingLoan) return;
+          const row: LoanRequest = {
+            id: newLoanId(),
+            ...pendingLoan,
+            status: "REQUESTED",
+            createdAt: new Date().toISOString(),
+          };
+          const next = [row, ...loans];
+          setLoans(next);
+          saveLoans(user.id, next);
+          setPendingLoan(null);
           otpGate.clear();
           setMessageOk(true);
           setMessage("Loan request submitted. We will notify you when it is reviewed.");
-          const refreshed = await fetch("/api/loans").then((r) => r.json());
-          setLoans(refreshed.loans ?? []);
         }}
       />
     </PageFrame>

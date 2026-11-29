@@ -78,6 +78,17 @@ html {
   scroll-behavior: auto;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html,
+  body,
+  .trust-scroll-area,
+  .trust-scroll-y,
+  .lang-scroll,
+  [data-trust-scroll] {
+    scroll-behavior: smooth;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html,
   body,
@@ -131,7 +142,6 @@ body {
   overscroll-behavior-y: contain;
   overscroll-behavior-x: none;
   touch-action: pan-y pinch-zoom;
-  scroll-behavior: auto;
   overflow-anchor: auto;
   scrollbar-gutter: stable;
 }
@@ -415,16 +425,15 @@ a.rounded-full,
 }
 
 .trust-nav-link--active {
-  background: color-mix(in srgb, var(--trust-primary) 11%, transparent);
-  color: var(--trust-primary);
+  background: var(--trust-chrome-muted);
+  color: var(--foreground);
   font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--trust-primary);
 }
 
 .trust-nav-link--active .trust-nav-link__icon {
-  border-color: transparent;
-  background: var(--trust-primary);
-  color: #ffffff;
+  border-color: var(--trust-border-strong);
+  background: var(--trust-chrome);
+  color: var(--trust-primary);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -3606,6 +3615,82 @@ a.rounded-full,
   color: var(--foreground);
   text-wrap: pretty;
   overflow-wrap: anywhere;
+}
+
+.trust-glass-toast__stack {
+  display: grid;
+  gap: 0.2rem;
+  text-align: left;
+}
+
+.trust-glass-toast__title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--foreground);
+}
+
+.trust-glass-toast__body {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--foreground) 82%, var(--trust-muted));
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.trust-glass-toast--clickable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.trust-glass-toast__hit {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.trust-glass-panel {
+  border-radius: var(--trust-radius-card);
+  border: 1px solid color-mix(in srgb, var(--trust-border-strong) 70%, transparent);
+  background: color-mix(in srgb, var(--trust-card) 78%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow:
+    0 16px 48px color-mix(in srgb, var(--foreground) 14%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 55%, transparent);
+}
+
+.trust-push-subscribe {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: max(5.65rem, calc(env(safe-area-inset-bottom) + 4.75rem));
+  width: min(26rem, calc(100vw - 1.25rem));
+  transform: translateX(-50%);
+}
+
+.trust-push-subscribe.trust-glass-panel {
+  padding: 0.75rem 1rem;
+}
+
+@media (min-width: 1024px) {
+  .trust-push-subscribe {
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    right: 1.25rem;
+    left: auto;
+    transform: none;
+    width: min(22rem, calc(100vw - 2rem));
+  }
 }
 
 @media (max-width: 1023px) {

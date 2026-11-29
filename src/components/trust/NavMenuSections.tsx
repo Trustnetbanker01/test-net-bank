@@ -31,7 +31,7 @@ function SidebarNavLink({
       className={cn("trust-nav-link", active && "trust-nav-link--active")}
     >
       <span className="trust-nav-link__icon" aria-hidden>
-        <Icon className="h-4 w-4" strokeWidth={active ? 2.25 : 2} />
+        <Icon className="h-4 w-4" strokeWidth={2} />
       </span>
       <span className="min-w-0 truncate">{t(item.label)}</span>
     </Link>

@@ -66,8 +66,8 @@ export function ForgotForm() {
             }}
             error={error || undefined}
           />
-          <Button type="submit" disabled={busy} aria-busy={busy} className="mt-2">
-            {busy ? t("Sending…") : t("Send reset link")}
+          <Button type="submit" busy={busy} className="mt-2">
+            {t("Send reset link")}
           </Button>
         </form>
       )}

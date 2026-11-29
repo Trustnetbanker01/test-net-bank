@@ -179,13 +179,19 @@ button[aria-busy="true"]:active {
   user-select: none;
 }
 .btn-spin {
-  width: 14px;
-  height: 14px;
+  width: 1rem;
+  height: 1rem;
   flex: none;
   border: 2px solid currentColor;
   border-inline-end-color: transparent;
   border-radius: 50%;
-  animation: btn-spin 700ms linear infinite;
+  animation: btn-spin 650ms linear infinite;
+}
+
+.trust-btn .btn-spin,
+.trust-btn-primary .btn-spin {
+  border-width: 2px;
+  opacity: 0.95;
 }
 @keyframes btn-spin {
   to {

@@ -241,8 +241,8 @@ export function ApplyForm() {
             {t(errors._form)}
           </AlertBanner>
         ) : null}
-        <Button type="submit" disabled={busy} aria-busy={busy} className="min-h-11 sm:max-w-none">
-          {busy ? t("Creating…") : t("Create account")}
+        <Button type="submit" busy={busy} className="min-h-11 sm:max-w-none">
+          {t("Create account")}
         </Button>
       </form>
       <div className="relative my-4">

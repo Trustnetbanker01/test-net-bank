@@ -28,13 +28,20 @@ const base =
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant;
   fullWidth?: boolean;
+  busy?: boolean;
 };
+
+export function ButtonSpinner({ className }: { className?: string }) {
+  return <span className={cn("btn-spin", className)} aria-hidden />;
+}
 
 export function Button({
   className,
   variant = "primary",
   fullWidth = true,
+  busy = false,
   children,
+  disabled,
   ...props
 }: ButtonProps) {
   return (
@@ -44,10 +51,14 @@ export function Button({
         styles[variant],
         fullWidth && "w-full",
         "mt-3",
+        busy && "cursor-wait",
         className,
       )}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
       {...props}
     >
+      {busy ? <ButtonSpinner /> : null}
       {typeof children === "string" ? <TextChild>{children}</TextChild> : children}
     </button>
   );

@@ -2,8 +2,11 @@
 
 import { FormEvent, useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
+import { BusyActionButton } from "@/components/ui/BusyActionButton";
 import { Button } from "@/components/ui/Button";
+import { toast } from "@/components/toast";
 import { useI18n } from "@/i18n/provider";
+import { postAccount } from "@/lib/flow-api";
 import { formatOtpCountdown, otpRemainingMs } from "@/lib/otp-security";
 
 export function OtpDialog({
@@ -62,17 +65,17 @@ export function OtpDialog({
     }
     setLoading(true);
     setError("");
-    const res = await fetch(`/api/approvals/${approvalId}/verify`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: digits }),
-    });
-    const data = await res.json();
+    const result = await postAccount<{ status?: string; error?: string }>(
+      `approvals/${approvalId}/verify`,
+      { code: digits },
+    );
     setLoading(false);
-    if (!res.ok) {
-      setError(data.error ?? "That OTP does not match.");
+    if (result.error) {
+      setError(result.error);
+      toast(result.error);
       return;
     }
+    toast(t("OTP accepted."));
     onVerified();
   }
 
@@ -126,9 +129,15 @@ export function OtpDialog({
             <Button type="button" variant="secondary" disabled={loading} onClick={onClose}>
               {t("Close")}
             </Button>
-            <Button type="submit" disabled={expired || loading} aria-busy={loading}>
-              {loading ? t("Verifying…") : t("Submit OTP")}
-            </Button>
+            <BusyActionButton
+              type="submit"
+              busy={loading}
+              disabled={expired}
+              fullWidth={false}
+              className="mt-0 min-w-[8.5rem]"
+            >
+              Submit OTP
+            </BusyActionButton>
           </div>
         </form>
       </div>

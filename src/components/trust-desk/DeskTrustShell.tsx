@@ -145,13 +145,7 @@ function DesktopSidebar({ user, pathname }: { user: BankUser; pathname: string }
   return (
     <aside className="flex w-[252px] shrink-0 flex-col border-r border-[color:var(--trust-border)] bg-trust-chrome px-3 py-6 xl:w-[272px] xl:px-4">
       <BankLogo />
-      <div className="mt-6 flex items-center gap-3 rounded-[8px] bg-trust-surface p-3">
-        <ProfileThumb user={user} size="lg" />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-foreground">{user.name}</p>
-        </div>
-      </div>
-      <nav className="trust-scroll-y mt-5 flex-1 overflow-y-auto" aria-label="Main">
+      <nav className="trust-scroll-y mt-6 flex-1 overflow-y-auto" aria-label="Main">
         <ul className="space-y-0.5">
           {DESK_NAV_ITEMS.map((item) => {
             if (item.adminOnly && user.role !== "admin") return null;

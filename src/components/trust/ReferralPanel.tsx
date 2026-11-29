@@ -182,8 +182,8 @@ export function ReferralPanel() {
           />
           {error && <AlertBanner variant="error">{error}</AlertBanner>}
           {message && <AlertBanner variant="success">{message}</AlertBanner>}
-          <Button type="submit" disabled={saving} aria-busy={saving}>
-            {saving ? "Saving…" : "Save referral"}
+          <Button type="submit" busy={saving}>
+            Save referral
           </Button>
         </form>
       </BankCard>

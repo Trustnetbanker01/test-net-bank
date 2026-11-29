@@ -48,11 +48,11 @@ export function GoogleSignInButton({
         type="button"
         disabled={busy}
         onClick={() => void onGoogle()}
-        className="trust-btn flex w-full min-h-11 items-center justify-center gap-2 border border-[color:var(--trust-border-strong)] bg-trust-chrome py-3 text-sm font-semibold text-foreground transition hover:border-trust-primary/40 hover:bg-trust-chrome-muted disabled:opacity-60"
+        className="trust-btn flex w-full min-h-11 items-center justify-center gap-2 border border-[color:var(--trust-border-strong)] bg-trust-chrome py-3 text-sm font-semibold text-foreground transition hover:border-trust-primary/40 hover:bg-trust-chrome-muted disabled:cursor-wait disabled:opacity-60"
         aria-busy={busy}
       >
-        <GoogleMark />
-        {busy ? "Signing in with Google…" : "Continue with Google"}
+        {busy ? <span className="btn-spin" aria-hidden /> : <GoogleMark />}
+        Continue with Google
       </button>
       {error ? (
         <p className="text-center text-xs font-medium text-red-600" role="alert">

@@ -12,15 +12,15 @@ import { PhoneInput } from "@/components/PhoneInput";
 import { useI18n } from "@/i18n/provider";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { WHATSAPP_SUPPORT } from "@/lib/constants";
-import { bindFirebasePush, releaseFirebasePush } from "@/lib/firebase-push";
+import { releaseFirebasePush } from "@/lib/firebase-push";
 import type { AlertPrefs } from "@/lib/alert-prefs";
 import {
   disablePush,
-  enablePush,
   pushStatus,
-  showPush,
   type PushStatus,
 } from "@/lib/push";
+import { subscribePushAlerts } from "@/lib/push-subscribe";
+import { toast } from "@/components/toast";
 import { SettingsToggleRow } from "@/components/trust/SettingsToggleRow";
 import { profileFormSchema, recordFromFormData, validateForm } from "@/lib/validation";
 
@@ -140,21 +140,18 @@ export function SettingsForm({
         setPush("off");
         return;
       }
-      const next = await enablePush();
-      if (next !== "on") {
-        setPush(next);
+      const result = await subscribePushAlerts(userId);
+      setPush(result.status);
+      if (result.error) {
+        setPushError(t(result.error));
         return;
       }
-      try {
-        await bindFirebasePush(userId);
-      } catch {
-        disablePush();
-        setPush("off");
-        setPushError(t("Alerts could not be turned on. Try again."));
-        return;
+      if (result.status === "on") {
+        toast({
+          title: t("Push is on"),
+          body: t("Alerts appear when money moves."),
+        });
       }
-      setPush("on");
-      await showPush(t("Push is on"), t("Alerts appear when money moves."), "push-on");
     } finally {
       setPushBusy(false);
     }
@@ -212,8 +209,8 @@ export function SettingsForm({
           </div>
           {message ? <AlertBanner variant="success">{message}</AlertBanner> : null}
           {error ? <AlertBanner variant="error">{error}</AlertBanner> : null}
-          <Button type="submit" fullWidth={false} className="w-full sm:w-auto" disabled={saving} aria-busy={saving}>
-            {saving ? "Saving…" : "Save changes"}
+          <Button type="submit" fullWidth={false} className="w-full sm:w-auto" busy={saving}>
+            Save changes
           </Button>
         </form>
 

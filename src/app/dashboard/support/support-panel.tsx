@@ -11,7 +11,8 @@ import {
   Settings,
   Shield,
 } from "lucide-react";
-import { ButtonLink } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { openLiveChat } from "@/components/live-chat";
 import { WHATSAPP_SUPPORT, SUPPORT_EMAIL } from "@/lib/constants";
 import { useI18n } from "@/i18n/provider";
 
@@ -51,6 +52,16 @@ export function SupportPanel() {
             <MessageCircle className="h-4 w-4" aria-hidden />
             {t("Chat on WhatsApp")}
           </ButtonLink>
+          <Button
+            type="button"
+            variant="secondary"
+            fullWidth={false}
+            className="!mt-0 sm:w-auto"
+            onClick={() => openLiveChat()}
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden />
+            {t("Start a chat")}
+          </Button>
           <ButtonLink
             href={`mailto:${SUPPORT_EMAIL}`}
             variant="secondary"
@@ -76,6 +87,26 @@ export function SupportPanel() {
           detail={SUPPORT_EMAIL}
           href={`mailto:${SUPPORT_EMAIL}`}
         />
+        <button
+          type="button"
+          onClick={() => openLiveChat()}
+          className="flex items-start gap-3 rounded-[8px] border border-[color:var(--trust-border)] bg-trust-surface p-4 text-left transition hover:border-trust-primary/40 hover:bg-trust-primary/5"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-trust-primary/10 text-trust-primary">
+            <MessageCircle className="h-5 w-5" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wide text-trust-muted">
+              {t("Web chat")}
+            </p>
+            <p className="mt-0.5 text-sm font-medium text-foreground">
+              {t("Start a chat")}
+            </p>
+            <p className="trust-caption mt-1 text-trust-muted">
+              {t("Opens when you tap — no floating bubble.")}
+            </p>
+          </div>
+        </button>
         <ContactTile
           icon={Clock}
           title={t("Hours")}

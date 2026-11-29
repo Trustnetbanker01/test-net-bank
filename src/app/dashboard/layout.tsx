@@ -8,6 +8,7 @@ import { DeskProvider } from "@/components/desk-provider";
 import { DeskRunner } from "@/components/desk-runner";
 import { RequireSession } from "@/components/require-session";
 import { SignOutButton } from "@/components/sign-out-button";
+import { PushSubscribePrompt } from "@/components/trust/PushSubscribePrompt";
 import { TrustShell } from "@/components/trust/TrustShell";
 import { BankProvider, useAccount } from "@/components/use-account";
 import { useI18n } from "@/i18n/provider";
@@ -97,6 +98,7 @@ function DashboardGate({ children }: { children: React.ReactNode }) {
       <TrustShell user={sessionFromBankUser(user)} unread={unread}>
         <DeskRunner />
         {children}
+        <PushSubscribePrompt userId={user.id} />
       </TrustShell>
     </DeskProvider>
   );

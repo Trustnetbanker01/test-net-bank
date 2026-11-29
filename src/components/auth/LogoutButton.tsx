@@ -5,6 +5,7 @@ import { LogOut } from "lucide-react";
 import { useConfirm } from "@/components/ui/ConfirmProvider";
 import { useSession } from "@/components/session";
 import { useI18n } from "@/i18n/provider";
+import { ButtonSpinner } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
 export function LogoutButton({
@@ -37,7 +38,7 @@ export function LogoutButton({
     }
   }
 
-  const label = loading ? t("Signing out…") : t("Sign out");
+  const label = t("Sign out");
 
   if (variant === "compact") {
     return (
@@ -52,7 +53,7 @@ export function LogoutButton({
           className,
         )}
       >
-        <LogOut className="h-4 w-4" aria-hidden />
+        {loading ? <ButtonSpinner /> : <LogOut className="h-4 w-4" aria-hidden />}
       </button>
     );
   }
@@ -70,7 +71,7 @@ export function LogoutButton({
           className,
         )}
       >
-        <LogOut className="h-4 w-4 shrink-0" aria-hidden />
+        {loading ? <ButtonSpinner /> : <LogOut className="h-4 w-4 shrink-0" aria-hidden />}
         <span className="hidden min-[360px]:inline">{label}</span>
       </button>
     );
@@ -89,7 +90,7 @@ export function LogoutButton({
         className,
       )}
     >
-      <LogOut className="h-4 w-4 shrink-0" aria-hidden />
+      {loading ? <ButtonSpinner /> : <LogOut className="h-4 w-4 shrink-0" aria-hidden />}
       <span className="min-w-0 truncate text-left">{label}</span>
     </button>
   );

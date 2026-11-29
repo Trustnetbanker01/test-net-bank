@@ -43,11 +43,12 @@ export function SettingsToggleRow({
         variant="secondary"
         fullWidth={false}
         className="mt-0 w-full min-w-[5.25rem] justify-self-stretch sm:w-auto sm:justify-self-end"
-        disabled={disabled || busy}
+        busy={busy}
+        disabled={disabled}
         aria-pressed={pressed}
         onClick={onToggle}
       >
-        {busy ? "…" : pressed ? onLabel : offLabel}
+        {pressed ? onLabel : offLabel}
       </Button>
     </div>
   );

@@ -449,6 +449,40 @@ function credit(
   };
 }
 
+function loanApplication(
+  state: BankState,
+  user: BankUser,
+  input: Record<string, unknown>,
+) {
+  const amount = typeof input.amount === "number" ? input.amount : Number(input.amount);
+  const purpose = text(input.purpose, 200);
+  const tenure = typeof input.tenure === "number" ? input.tenure : Number(input.tenure);
+  if (!Number.isFinite(amount) || amount < 1000)
+    return { error: "Enter an amount of at least 1,000.", status: 422 };
+  if (purpose.length < 3) return { error: "Describe the purpose in a few words.", status: 422 };
+  if (!Number.isFinite(tenure) || tenure < 1 || tenure > 60)
+    return { error: "Tenure must be between 1 and 60 months.", status: 422 };
+  const code = user.displayCurrency ?? "USD";
+  if (!isMoneyCode(code)) return { error: "Choose a currency.", status: 422 };
+  const at = new Date().toISOString();
+  return queueOtp(state, user, {
+    kind: "transfer",
+    holder: "Loan application",
+    bank: "TrustNet Credit",
+    routing: "",
+    swift: "",
+    account: `${tenure} months`,
+    note: purpose,
+    amount: money(code, amount),
+    currency: code,
+    fee: 0,
+    title: "Loan request",
+    detail: `${purpose} · ${tenure} months`,
+    direction: "in",
+    at,
+  });
+}
+
 function deposit(
   state: BankState,
   user: BankUser,
@@ -1243,6 +1277,9 @@ export async function runAccountCall(call: Call): Promise<Reply> {
     }
     if (method === "POST" && path[0] === "deposits" && path.length === 1) {
       return done(deposit(plain, user, recordOf(call.body) ?? {}));
+    }
+    if (method === "POST" && path[0] === "loan-applications" && path.length === 1) {
+      return done(loanApplication(plain, user, recordOf(call.body) ?? {}));
     }
     if (
       method === "POST" &&

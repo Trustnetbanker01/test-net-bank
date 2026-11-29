@@ -87,11 +87,11 @@ export function HomeCurrencySettings() {
         type="button"
         variant="secondary"
         className="mt-3"
-        disabled={saving || homeCurrency === serviceCurrency}
-        aria-busy={saving}
+        busy={saving}
+        disabled={homeCurrency === serviceCurrency}
         onClick={() => void onSave()}
       >
-        {saving ? "Saving…" : t("Update home currency")}
+        {t("Update home currency")}
       </Button>
     </div>
   );

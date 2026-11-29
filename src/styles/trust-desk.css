@@ -347,15 +347,15 @@ textarea {
 }
 
 .trust-nav-link--active {
-  background: color-mix(in srgb, var(--trust-primary) 11%, transparent);
-  color: var(--trust-primary);
+  background: var(--trust-chrome-muted);
+  color: var(--foreground);
   font-weight: 600;
 }
 
 .trust-nav-link--active .trust-nav-link__icon {
-  border-color: transparent;
-  background: var(--trust-primary);
-  color: #ffffff;
+  border-color: var(--trust-border-strong);
+  background: var(--trust-chrome);
+  color: var(--trust-primary);
 }
 
 @media (prefers-reduced-motion: no-preference) {

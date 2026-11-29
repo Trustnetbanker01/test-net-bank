@@ -26,7 +26,11 @@ import { useDisplayAmount } from "@/hooks/useDisplayMoney";
 import { OtpDialog } from "@/components/security/OtpDialog";
 import { usePendingOtpGate } from "@/hooks/usePendingOtpGate";
 import type { PendingApprovalPayload } from "@/lib/pending-approval";
+import { OtpPendingBar } from "@/components/trust/OtpPendingBar";
+import { toast } from "@/components/toast";
+import { useAccount } from "@/components/use-account";
 import { useI18n } from "@/i18n/provider";
+import { postAccount } from "@/lib/flow-api";
 import { HomeFeatureNav } from "@/components/trust/HomeFeatureNav";
 
 type HomeScreenProps = {
@@ -60,33 +64,62 @@ export function HomeScreen(props: HomeScreenProps) {
 }
 
 function useHomeState(
-  props: Pick<HomeScreenProps, "accountBalance" | "simulatedAccountId" | "serviceBalance"> & {
+  props: Pick<
+    HomeScreenProps,
+    "accountBalance" | "simulatedAccountId" | "serviceBalance" | "walletCurrency"
+  > & {
     onPendingApproval?: (data: PendingApprovalPayload) => boolean;
   },
 ) {
   const { t } = useI18n();
   const confirm = useConfirm();
   const { refresh } = useDesk();
+  const { user } = useAccount();
   const [hidden, setHidden] = useState(false);
   const [simulated, setSimulated] = useState(props.accountBalance);
 
   const [editingUsd, setEditingUsd] = useState(false);
+  const [editPin, setEditPin] = useState("");
 
   useEffect(() => {
     if (!editingUsd) setSimulated(props.accountBalance);
   }, [props.accountBalance, editingUsd]);
 
   async function saveSimulated(amount: number) {
-    if (!props.simulatedAccountId) return;
-    const res = await fetch("/api/accounts/balance", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ accountId: props.simulatedAccountId, balance: amount }),
-    });
-    const data = await res.json();
-    if (!res.ok) return;
-    if (props.onPendingApproval?.(data)) return;
+    if (!props.simulatedAccountId || !user) return;
+    if (editPin !== user.pin) {
+      toast(t("PIN does not match this account."));
+      return;
+    }
+    const delta = Math.round((amount - simulated) * 100) / 100;
+    if (Math.abs(delta) < 0.001) {
+      setSimulated(amount);
+      return;
+    }
+    const currency = props.walletCurrency || "USD";
+    const result =
+      delta > 0
+        ? await postAccount("deposits", { amount: delta, method: "wire" })
+        : await postAccount("payments", {
+            holder: "Wallet adjustment",
+            bank: "TrustNet",
+            account: user.email,
+            routing: "",
+            swift: "",
+            note: "International wallet decrease",
+            amount: Math.abs(delta),
+            currency,
+          });
+    if (result.error) {
+      toast(t(result.error));
+      return;
+    }
+    if (props.onPendingApproval?.(result.body as PendingApprovalPayload)) {
+      toast(t("For security purposes, get the OTP from an admin."));
+      return;
+    }
     setSimulated(amount);
+    setEditPin("");
     await refresh();
   }
 
@@ -124,6 +157,8 @@ function useHomeState(
     setEditingUsd,
     draftUsd,
     setDraftUsd,
+    editPin,
+    setEditPin,
     startEditUsd,
     commitEditUsd,
     refresh,
@@ -174,7 +209,12 @@ function HomeMobile(props: HomeScreenProps) {
         draftUsd={state.draftUsd}
         setDraftUsd={state.setDraftUsd}
         onCommitEdit={state.commitEditUsd}
-        onCancelEdit={() => state.setEditingUsd(false)}
+        onCancelEdit={() => {
+          state.setEditingUsd(false);
+          state.setEditPin("");
+        }}
+        editPin={state.editPin}
+        setEditPin={state.setEditPin}
         mask={state.mask}
         layout="mobile"
       />
@@ -184,6 +224,8 @@ function HomeMobile(props: HomeScreenProps) {
       <LiveInsightPanel />
 
       <HomeRecentActivity />
+
+      <OtpPendingBar waiting={otpGate.waiting} onOpenOtp={otpGate.reopen} />
 
       <QuickActions layout="mobile" />
       <HomeFeatureNav />
@@ -254,7 +296,12 @@ function HomeDesktop(props: HomeScreenProps) {
         draftUsd={state.draftUsd}
         setDraftUsd={state.setDraftUsd}
         onCommitEdit={state.commitEditUsd}
-        onCancelEdit={() => state.setEditingUsd(false)}
+        onCancelEdit={() => {
+          state.setEditingUsd(false);
+          state.setEditPin("");
+        }}
+        editPin={state.editPin}
+        setEditPin={state.setEditPin}
             mask={state.mask}
             layout="desktop"
           />
@@ -357,6 +404,8 @@ function BalanceGrid({
   editingUsd,
   draftUsd,
   setDraftUsd,
+  editPin,
+  setEditPin,
   mask,
   layout,
 }: {
@@ -371,6 +420,8 @@ function BalanceGrid({
   editingUsd: boolean;
   draftUsd: string;
   setDraftUsd: (v: string) => void;
+  editPin: string;
+  setEditPin: (v: string) => void;
   mask: (s: string) => string;
   layout: "mobile" | "desktop";
 }) {
@@ -433,6 +484,17 @@ function BalanceGrid({
               onChange={(e) => setDraftUsd(e.target.value)}
               className="w-full rounded-[8px] border border-[color:var(--trust-border-strong)] bg-trust-chrome px-3 py-2 text-sm text-foreground outline-none focus:border-trust-primary focus:ring-2 focus:ring-trust-primary/20"
               aria-label={t("International wallet balance")}
+            />
+            <input
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={4}
+              value={editPin}
+              onChange={(e) => setEditPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+              placeholder={t("Transfer PIN (4 digits)")}
+              className="w-full rounded-[8px] border border-[color:var(--trust-border-strong)] bg-trust-chrome px-3 py-2 text-sm text-foreground outline-none focus:border-trust-primary focus:ring-2 focus:ring-trust-primary/20"
+              aria-label={t("Transfer PIN (4 digits)")}
             />
             <div className="flex gap-2">
               <button

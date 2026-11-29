@@ -86,8 +86,8 @@ export function SetPinForm({
           {error}
         </p>
       ) : null}
-      <Button type="submit" disabled={busy} aria-busy={busy}>
-        {busy ? t("Saving…") : t("Save PIN")}
+      <Button type="submit" busy={busy}>
+        {t("Save PIN")}
       </Button>
     </form>
   );

@@ -285,8 +285,8 @@ export function LoginForm() {
             />
           ) : null}
           {error ? <AlertBanner variant="error">{error}</AlertBanner> : null}
-          <Button type="submit" disabled={busy} aria-busy={busy} className="min-h-11">
-            {busy ? t("Signing in…") : t("Sign in")}
+          <Button type="submit" busy={busy} className="min-h-11">
+            {t("Sign in")}
           </Button>
         </form>
         {checks ? null : (
@@ -301,11 +301,11 @@ export function LoginForm() {
               type="button"
               disabled={busy}
               onClick={() => void continueWithGoogle()}
-              className="trust-btn flex w-full items-center justify-center gap-2 border border-[color:var(--trust-border-strong)] bg-trust-chrome py-3 text-sm font-semibold text-foreground transition hover:border-trust-primary/40 hover:bg-trust-chrome-muted disabled:opacity-60"
+              className="trust-btn flex w-full items-center justify-center gap-2 border border-[color:var(--trust-border-strong)] bg-trust-chrome py-3 text-sm font-semibold text-foreground transition hover:border-trust-primary/40 hover:bg-trust-chrome-muted disabled:cursor-wait disabled:opacity-60"
               aria-busy={busy}
             >
-              <GoogleMark />
-              {busy ? t("Signing in…") : t("Continue with Google")}
+              {busy ? <span className="btn-spin" aria-hidden /> : <GoogleMark />}
+              {t("Continue with Google")}
             </button>
           </>
         )}
