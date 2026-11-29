@@ -14,4 +14,4 @@ Next.js app for **trust-net-bank** (Firebase Auth + server desk in Firestore).
 
 **Local dev without a key:** with no service account, the API stores the desk in `data/desk.json` automatically.
 
-Check: `GET /api/health/firebase` → `serverFirestore` should be `service-account` (prod) or `local-file` (dev).
+Check: `GET /api/health/firebase` → `serverFirestore` should be `service-account` (prod) or `local-file` (dev).# test-net-ban
