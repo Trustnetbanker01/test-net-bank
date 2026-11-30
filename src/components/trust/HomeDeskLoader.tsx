@@ -6,10 +6,12 @@ import { HomeScreen } from "@/components/trust/HomeScreen";
 import { deskHomeView } from "@/lib/desk-view";
 import { useLivePulse } from "@/components/live/LivePulseProvider";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { useI18n } from "@/i18n/provider";
 
 function HomeDeskSkeleton() {
+  const { t } = useI18n();
   return (
-    <div className="trust-skeleton-spectacle space-y-5" aria-busy aria-label="Loading your account">
+    <div className="trust-skeleton-spectacle space-y-5" aria-busy aria-label={t("Loading your account")}>
       <div className="trust-skeleton-block h-10 w-48 rounded-[8px]" />
       <div className="trust-skeleton-block h-52 w-full rounded-[8px]" />
       <div className="grid grid-cols-2 gap-3">

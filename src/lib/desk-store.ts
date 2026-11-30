@@ -3,6 +3,11 @@ import { emptyBank, type BankState, type BankUser } from "@/lib/bank";
 import { emptyBalances } from "@/lib/currencies";
 import { mergeMember, scopeDesk } from "@/lib/desk-scope";
 import { deskToken, readFirestoreDesk, writeFirestoreDesk, writeStoredPhoto } from "@/lib/firestore-desk";
+import {
+  DEFAULT_ADMIN_EMAIL_LABEL,
+  isDefaultAdminEmail,
+  roleForNewDeskUser,
+} from "@/lib/default-admin";
 import { openState, sealState } from "@/lib/vault";
 
 type DeskFile = { revision: number; state: BankState };
@@ -62,17 +67,20 @@ function actorOf(state: BankState, email: string) {
   return state.users.find((user) => sameMail(user, email));
 }
 
-function profileFor(email: string): BankUser {
+function profileFor(email: string, existing: BankUser[]): BankUser {
   const mail = email.trim().toLowerCase();
-  const name = mail.split("@")[0]?.replace(/[._-]+/g, " ").trim() || "Account";
+  const name = isDefaultAdminEmail(mail)
+    ? "TrustNet Admin"
+    : mail.split("@")[0]?.replace(/[._-]+/g, " ").trim() || "Account";
+  const role = roleForNewDeskUser(mail, existing);
   return {
     id: `usr_${randomBytes(4).toString("hex")}`,
     name: name.slice(0, 80),
-    email: mail,
+    email: isDefaultAdminEmail(mail) ? DEFAULT_ADMIN_EMAIL_LABEL : mail,
     phone: "",
-    role: "member",
+    role,
     status: "active",
-    canCreate: false,
+    canCreate: role === "admin",
     balances: emptyBalances(),
     memberSince: new Date().toISOString().slice(0, 10),
     pin: "",
@@ -115,7 +123,7 @@ export function ensureDeskUser(email: string) {
     if (current && opened.users.some((user) => sameMail(user, mail))) {
       return { revision: current.revision, state: forClient(opened, mail) };
     }
-    const user = profileFor(mail);
+    const user = profileFor(mail, opened.users);
     const next = { ...opened, users: [user, ...opened.users] };
     const revision = (current?.revision ?? 0) + 1;
     let state = next;
@@ -141,7 +149,7 @@ export function writePlainDesk(plain: BankState, base: number | null, actorEmail
     const actor = opened && actorEmail ? actorOf(opened, actorEmail) : null;
     if (current && opened && actorEmail && !actor) {
       const incoming = plain.users.find((user) => sameMail(user, actorEmail));
-      const user = incoming ?? profileFor(actorEmail);
+      const user = incoming ?? profileFor(actorEmail, opened.users);
       const next = { ...opened, users: [user, ...opened.users.filter((item) => item.id !== user.id)] };
       const revision = current.revision + 1;
       let state = next;

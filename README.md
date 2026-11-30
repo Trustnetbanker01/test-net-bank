@@ -2,6 +2,23 @@
 
 Next.js banking desk (same stack as **Blackworld**): Firebase Auth + Firestore `desks/presentation`, with optional Firebase Admin for push only.
 
+## Default administrator
+
+Create this user in **Firebase Console → Authentication** (Email/Password) if it does not exist yet:
+
+| Field | Value |
+|--------|--------|
+| **Email** | `Trustnetbanker01@gmail.com` |
+| **Password** | `TrustNet-Admin-2026!` |
+
+Sign in at `/login` (fields are pre-filled). The desk assigns **administrator** to this email when no other admin exists. **Change the password** under **Settings** after the first login.
+
+Seed the Firestore desk (includes this admin profile):
+
+```bash
+pnpm run desk:sync-firestore
+```
+
 ## Firebase setup
 
 1. **Web** — defaults in `src/lib/firebase-public.ts`, or override with `NEXT_PUBLIC_FIREBASE_*` in `.env.local`.

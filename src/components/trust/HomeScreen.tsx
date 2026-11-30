@@ -176,7 +176,8 @@ function HomeMobile(props: HomeScreenProps) {
     walletCurrency: props.walletCurrency,
     onPendingApproval: otpGate.tryOpen,
   });
-  const greeting = greetingForHour(new Date().getHours());
+  const { t } = useI18n();
+  const greeting = t(greetingForHour(new Date().getHours()));
 
   return (
     <div className="trust-stagger-spectacle space-y-6 pb-3 max-lg:[&>*]:min-w-0">
@@ -255,7 +256,8 @@ function HomeDesktop(props: HomeScreenProps) {
     walletCurrency: props.walletCurrency,
     onPendingApproval: otpGate.tryOpen,
   });
-  const greeting = greetingForHour(new Date().getHours());
+  const { t } = useI18n();
+  const greeting = t(greetingForHour(new Date().getHours()));
 
   return (
     <div className="trust-stagger-spectacle space-y-6 lg:space-y-8">
@@ -344,6 +346,7 @@ function GreetingBlock({
   activeUsers?: number;
   size?: "mobile" | "desktop";
 }) {
+  const { t } = useI18n();
   return (
     <section>
       <h1 className={cn(size === "desktop" ? "trust-display text-xl" : "trust-hero-display")}>
@@ -351,8 +354,8 @@ function GreetingBlock({
       </h1>
       {size === "mobile" && totalUsers != null && activeUsers != null ? (
         <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-[10px] font-bold uppercase tracking-wide text-trust-muted">
-          <LiveStat label={`${totalUsers.toLocaleString()} users`} />
-          <LiveStat label={`${activeUsers.toLocaleString()} active`} />
+          <LiveStat label={t("{count} users", { count: totalUsers.toLocaleString() })} />
+          <LiveStat label={t("{count} active", { count: activeUsers.toLocaleString() })} />
         </div>
       ) : null}
     </section>
@@ -366,21 +369,22 @@ function StatsPanel({
   totalUsers: number;
   activeUsers: number;
 }) {
+  const { t } = useI18n();
   return (
     <div className="trust-card trust-card-elevated trust-card-lift trust-card-spectacle grid w-full min-w-0 grid-cols-2 gap-4 p-4 sm:min-w-[280px] lg:w-auto">
       <div>
-        <p className="trust-label">Network</p>
+        <p className="trust-label">{t("Network")}</p>
         <p className="trust-balance text-trust-primary trust-money lg:text-xl">
           <AnimatedBalance value={totalUsers} format={(n) => Math.round(n).toLocaleString()} />
         </p>
-        <p className="trust-caption">Registered users</p>
+        <p className="trust-caption">{t("Registered users")}</p>
       </div>
       <div>
-        <p className="trust-label">Active now</p>
+        <p className="trust-label">{t("Active now")}</p>
         <p className="trust-balance trust-money text-emerald-600 lg:text-xl">
           <AnimatedBalance value={activeUsers} format={(n) => Math.round(n).toLocaleString()} />
         </p>
-        <p className="trust-caption">Active accounts</p>
+        <p className="trust-caption">{t("Active accounts")}</p>
       </div>
     </div>
   );

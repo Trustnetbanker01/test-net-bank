@@ -91,7 +91,7 @@ export function TrustShell({
               type="button"
               onClick={() => setMenuOpen(true)}
               className="trust-icon-btn flex h-10 w-10 shrink-0 items-center justify-center"
-              aria-label="Open menu"
+              aria-label={t("Open menu")}
             >
               <Menu className="h-[1.125rem] w-[1.125rem] text-foreground" />
             </button>
@@ -167,7 +167,7 @@ function DesktopSidebar({
 
       <nav
         className="trust-scroll-y mt-6 flex-1 overflow-y-auto pr-0.5"
-        aria-label="Main"
+        aria-label={t("Main")}
       >
         <NavMenuSections
           pathname={pathname}
@@ -298,7 +298,7 @@ function MobileDrawer({
       <button
         type="button"
         className="animate-trust-drawer-backdrop absolute inset-0 bg-[color:var(--trust-overlay)] backdrop-blur-[2px]"
-        aria-label="Close menu"
+        aria-label={t("Close menu")}
         onClick={onClose}
       />
       <aside className="trust-sidebar relative z-10 flex h-full w-[min(320px,88vw)] max-w-full flex-col border-r border-[color:var(--trust-border)] bg-trust-chrome animate-trust-slide-in-left sm:w-[360px]">
@@ -312,7 +312,7 @@ function MobileDrawer({
             <X className="h-5 w-5" />
           </button>
         </div>
-        <nav className="trust-scroll-y flex-1 overflow-y-auto p-3" aria-label="Main">
+        <nav className="trust-scroll-y flex-1 overflow-y-auto p-3" aria-label={t("Main")}>
           <NavMenuSections
             pathname={pathname}
             isAdmin={user.role === "ADMIN"}
@@ -381,7 +381,7 @@ function MobileBottomNav({ pathname }: { pathname: string }) {
   return (
     <nav
       className="trust-bottom-nav fixed bottom-0 left-0 right-0 z-40 sm:px-5"
-      aria-label="Primary"
+      aria-label={t("Primary")}
     >
       <div className="trust-bottom-nav__dock">
         {tabs.slice(0, 2).map((tab) => (

@@ -5,6 +5,7 @@ import { parseAmount } from "@/lib/money-input";
 import { isSealed } from "@/lib/sealed";
 import { dispatchHooks } from "@/lib/dispatch-hooks";
 import { scopeDesk } from "@/lib/desk-scope";
+import { roleForNewDeskUser } from "@/lib/default-admin";
 import { currentRevision, openRemote, sealRemote, stateNeedsOpen } from "@/lib/vault-client";
 
 let deskViewerEmail: string | null = null;
@@ -845,14 +846,15 @@ export function addUser(input: {
   ) {
     return { error: "That email already has an account.", last4: null };
   }
+  const role = roleForNewDeskUser(requested, state.users);
   const user: BankUser = {
     id: id("usr"),
     name: input.name,
     email: input.email,
     phone: input.phone,
-    role: "member",
+    role,
     status: "active",
-    canCreate: false,
+    canCreate: role === "admin",
     balances: emptyBalances(input.balance),
     memberSince: new Date().toISOString().slice(0, 10),
     pin: input.pin,

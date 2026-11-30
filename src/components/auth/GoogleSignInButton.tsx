@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { authErrorMessage } from "@/components/session";
+import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/cn";
 import { signInWithGoogle } from "@/lib/auth-mail";
 import { accountFromSession } from "@/lib/desk-login";
@@ -20,6 +21,7 @@ export function GoogleSignInButton({
   const router = useRouter();
   const nextParam = useSearchParams().get("next");
   const next = nextOverride ?? nextParam ?? "/dashboard";
+  const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -52,7 +54,7 @@ export function GoogleSignInButton({
         aria-busy={busy}
       >
         {busy ? <span className="btn-spin" aria-hidden /> : <GoogleMark />}
-        Continue with Google
+        {t("Continue with Google")}
       </button>
       {error ? (
         <p className="text-center text-xs font-medium text-red-600" role="alert">
