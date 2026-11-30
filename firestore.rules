@@ -1,36 +1,65 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-  function signedIn() {
-    return request.auth != null;
-  }
+    function signedIn() {
+      return request.auth != null;
+    }
 
-  // Canonical desk book — server Admin SDK only (never direct client access).
-  match /desks/presentation {
-    allow read, write: if false;
-  }
+    function isPresentation(data) {
+      return data.keys().hasAll([
+          'users', 'txs', 'cards', 'notes', 'payees',
+          'referrals', 'schedules', 'approvals', 'events'
+        ])
+        && data.keys().hasOnly([
+          'users', 'txs', 'cards', 'notes', 'payees',
+          'referrals', 'schedules', 'approvals', 'events', 'bwRevision'
+        ])
+        && data.users is list
+        && data.txs is list
+        && data.cards is list
+        && data.notes is list
+        && data.payees is list
+        && data.referrals is list
+        && data.schedules is list
+        && data.approvals is list
+        && data.events is list
+        && (!data.keys().hasAny(['bwRevision']) || data.bwRevision is number);
+    }
 
-  // Profile photos and inbox boxes — API uses Admin SDK; block direct client reads.
-  match /desks/photo_{userId} {
-    allow read, write: if false;
-  }
+    function isLive(data) {
+      return data.keys().hasOnly(['items'])
+        && data.items is list
+        && data.items.size() <= 40;
+    }
 
-  match /desks/user_{userId} {
-    allow read, write: if false;
-  }
+    function isPhoto(docId) {
+      return docId.matches('^photo_usr_[A-Za-z0-9_-]{1,40}$');
+    }
 
-  // Live notice fan-out (signed-in clients subscribe; admin clients may publish).
-  match /desks/live {
-    allow read: if signedIn();
-    allow create, update: if signedIn()
-      && request.resource.data.keys().hasOnly(['items'])
-      && request.resource.data.items is list
-      && request.resource.data.items.size() <= 40;
-    allow delete: if false;
-  }
+    match /desks/presentation {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && isPresentation(request.resource.data);
+      allow delete: if false;
+    }
 
-  match /desks/{docId} {
-    allow read, write: if false;
-  }
+    match /desks/live {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && isLive(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /desks/{docId} {
+      allow read: if signedIn() && isPhoto(docId);
+      allow create, update: if signedIn()
+        && isPhoto(docId)
+        && request.resource.data.keys().hasOnly(['image'])
+        && request.resource.data.image is string
+        && request.resource.data.image.size() < 180000;
+      allow delete: if signedIn() && isPhoto(docId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
 }

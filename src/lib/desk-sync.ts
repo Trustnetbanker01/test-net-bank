@@ -33,9 +33,7 @@ export async function claimDeskAccount(token: string) {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
   }).catch(() => null);
-  if (!response) return false;
-  if (response.status === 503) return false;
-  if (!response.ok) return false;
+  if (!response?.ok) return false;
   const data = (await response.json().catch(() => null)) as { revision?: number; state?: BankState } | null;
   if (!data?.state || typeof data.revision !== "number") return false;
   if (newerThan(data.revision)) return true;

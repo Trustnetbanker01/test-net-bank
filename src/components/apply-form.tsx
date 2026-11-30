@@ -14,12 +14,8 @@ import { authErrorMessage, useSession } from "@/components/session";
 import { useI18n } from "@/i18n/provider";
 import { applySchema } from "@/lib/account-schema";
 import { validateForm } from "@/lib/validation";
-import { addUser, linkReferral, loadBank, patchUser, REFERRAL_CODE, userByEmail } from "@/lib/bank";
-import {
-  BACKEND_UNAVAILABLE,
-  FIRESTORE_SETUP_HINT,
-  bootstrapBankFromBackend,
-} from "@/lib/backend-bank";
+import { addUser, linkReferral, loadBank, REFERRAL_CODE, userByEmail } from "@/lib/bank";
+import { whenDeskReady } from "@/lib/desk-sync";
 import { firebaseAuth } from "@/lib/firebase";
 
 const empty = {
@@ -85,22 +81,10 @@ export function ApplyForm() {
     const name = `${form.first.trim()} ${form.last.trim()}`.trim();
     void (async () => {
       await signUp(email, form.password);
-      try {
-        await bootstrapBankFromBackend(email);
-      } catch {
+      await whenDeskReady();
+      if (userByEmail(loadBank(), email)) {
         await undoSignIn();
-        setErrors({ _form: `${BACKEND_UNAVAILABLE} ${FIRESTORE_SETUP_HINT}` });
-        return;
-      }
-      const existing = userByEmail(loadBank(), email);
-      if (existing) {
-        patchUser(existing.id, {
-          name,
-          phone: form.phone.trim(),
-          pin: form.pin,
-        });
-        if (referral) linkReferral(referral, name, email);
-        router.push("/dashboard/settings?setup=currency");
+        setErrors({ _form: t("That email already has an account.") });
         return;
       }
       const result = addUser({

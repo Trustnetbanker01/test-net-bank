@@ -12,8 +12,8 @@ import { useI18n } from "@/i18n/provider";
 import { authErrorMessage } from "@/components/session";
 import { signInWithGoogle } from "@/lib/auth-mail";
 import { firebaseAuth } from "@/lib/firebase";
-import { bootstrapBankFromBackend } from "@/lib/backend-bank";
 import { consumeRecoveryCode, type BankUser } from "@/lib/bank";
+import { accountFromSession } from "@/lib/desk-login";
 import { whenDeskReady } from "@/lib/desk-sync";
 import { isSealed } from "@/lib/sealed";
 import { checkSealedCode, checkSealedPin } from "@/lib/vault-client";
@@ -109,7 +109,7 @@ export function LoginForm() {
   }
 
   async function afterFirebaseAuth(mail: string, checksShown: typeof checks) {
-    const account = await bootstrapBankFromBackend(mail);
+    const account = await accountFromSession(mail);
     const wantsPin = Boolean(account.twoFactor);
     const wantsCode = Boolean(account.totpSecret);
     if ((wantsPin || wantsCode) && !checksShown) {

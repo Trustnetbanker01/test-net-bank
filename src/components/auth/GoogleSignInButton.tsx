@@ -5,7 +5,7 @@ import { useState } from "react";
 import { authErrorMessage } from "@/components/session";
 import { cn } from "@/lib/cn";
 import { signInWithGoogle } from "@/lib/auth-mail";
-import { bootstrapBankFromBackend } from "@/lib/backend-bank";
+import { accountFromSession } from "@/lib/desk-login";
 import { whenDeskReady } from "@/lib/desk-sync";
 import { firebaseAuth } from "@/lib/firebase";
 
@@ -31,7 +31,7 @@ export function GoogleSignInButton({
       await signInWithGoogle(false);
       const mail = firebaseAuth()?.currentUser?.email?.trim() ?? "";
       if (!mail) throw new Error("No account for that email.");
-      await bootstrapBankFromBackend(mail);
+      await accountFromSession(mail);
       await whenDeskReady();
       router.push(next);
       router.refresh();
