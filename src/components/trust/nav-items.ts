@@ -13,8 +13,11 @@ import {
   Headphones,
   Shield,
   ShieldCheck,
+  UserPlus,
+  Users,
   Zap,
 } from "lucide-react";
+import { hrefAllowedForAdminDesk } from "@/lib/admin-routes";
 
 export type NavItem = {
   href: string;
@@ -38,6 +41,8 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard/support", label: "Support", icon: Headphones },
   { href: "/dashboard/settings", label: "Profile & Settings", icon: Settings },
   { href: "/dashboard/admin", label: "Admin Console", icon: Shield, adminOnly: true },
+  { href: "/dashboard/team", label: "Team", icon: Users, adminOnly: true },
+  { href: "/dashboard/create", label: "Create account", icon: UserPlus, adminOnly: true },
 ];
 
 export type NavSection = {
@@ -78,7 +83,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     id: "admin",
     title: "Administration",
-    itemHrefs: ["/dashboard/admin"],
+    itemHrefs: ["/dashboard/admin", "/dashboard/team", "/dashboard/create"],
   },
 ];
 
@@ -113,12 +118,13 @@ export function resolveNavLabel(pathname: string) {
 
 export function itemsForSection(
   section: NavSection,
-  opts?: { includeAdmin?: boolean },
+  opts?: { includeAdmin?: boolean; adminDeskOnly?: boolean },
 ) {
   return section.itemHrefs
     .map((href) => navItemByHref(href))
     .filter((item): item is NavItem => {
       if (!item) return false;
+      if (opts?.adminDeskOnly) return hrefAllowedForAdminDesk(item.href);
       if (item.adminOnly && !opts?.includeAdmin) return false;
       return true;
     });

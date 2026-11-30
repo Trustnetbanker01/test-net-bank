@@ -15,15 +15,8 @@ import { BankProvider, useAccount } from "@/components/use-account";
 import { useI18n } from "@/i18n/provider";
 import { sessionFromBankUser } from "@/lib/auth";
 import { hasTransferPin, loadBank, notesFor, subscribeBank } from "@/lib/bank";
+import { adminDeskRoute } from "@/lib/admin-routes";
 import { useState } from "react";
-
-const ADMIN_ROUTES = [
-  "/dashboard/admin",
-  "/dashboard/settings",
-  "/dashboard/notifications",
-  "/dashboard/create",
-  "/dashboard/team",
-];
 
 const ADMIN_ONLY_ROUTES = ["/dashboard/admin", "/dashboard/team"];
 
@@ -36,10 +29,6 @@ function createRoute(path: string) {
 }
 
 const PIN_ROUTES = ["/dashboard/send", "/dashboard/batch", "/dashboard/schedule"];
-
-function adminRoute(path: string) {
-  return ADMIN_ROUTES.some((route) => path === route || path.startsWith(`${route}/`));
-}
 
 function pinRoute(path: string) {
   return PIN_ROUTES.some((route) => path === route || path.startsWith(`${route}/`));
@@ -65,7 +54,7 @@ function DashboardGate({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   const [unread, setUnread] = useState(0);
   const adminDesk = user?.role === "admin" && user.status === "active";
-  const allowed = adminRoute(pathname);
+  const allowed = adminDeskRoute(pathname);
   const needsPin = Boolean(user && user.status === "active" && pinRoute(pathname) && !hasTransferPin(user));
 
   useEffect(() => {

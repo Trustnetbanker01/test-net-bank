@@ -54,7 +54,10 @@ export function NavMenuSections({
   return (
     <div className={cn("trust-nav-sections space-y-5", className)}>
       {NAV_SECTIONS.map((section) => {
-        const items = itemsForSection(section, { includeAdmin: isAdmin });
+        const items = itemsForSection(section, {
+          includeAdmin: isAdmin,
+          adminDeskOnly: isAdmin,
+        });
         if (!items.length) return null;
         return (
           <section key={section.id} className="trust-nav-section">

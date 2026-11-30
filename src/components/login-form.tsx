@@ -18,6 +18,7 @@ import { whenDeskReady } from "@/lib/desk-sync";
 import { isSealed } from "@/lib/sealed";
 import { checkSealedCode, checkSealedPin } from "@/lib/vault-client";
 import { verifyTotp } from "@/lib/totp";
+import { defaultPathForBankRole } from "@/lib/admin-routes";
 import { validateForm, forgotPasswordSchema, loginEmailSchema } from "@/lib/validation";
 
 function GoogleMark() {
@@ -105,7 +106,7 @@ export function LoginForm() {
       throw new Error("This account is inactive.");
     }
     await whenDeskReady();
-    router.push(next);
+    router.push(defaultPathForBankRole(account.role, next));
   }
 
   async function afterFirebaseAuth(mail: string, checksShown: typeof checks) {

@@ -17,11 +17,10 @@ export function HomeFeatureNav() {
   const { t } = useI18n();
   const pathname = usePathname();
   const { user } = useAccount();
-  const isAdmin = user?.role === "admin";
+  const adminDesk = user?.role === "admin";
+  if (adminDesk) return null;
 
-  const sections = NAV_SECTIONS.filter(
-    (s) => s.id !== "overview" && (s.id !== "admin" || isAdmin),
-  );
+  const sections = NAV_SECTIONS.filter((s) => s.id !== "overview" && s.id !== "admin");
 
   return (
     <section
@@ -37,7 +36,7 @@ export function HomeFeatureNav() {
       </div>
       <div className="space-y-4">
         {sections.map((section) => {
-          const items = itemsForSection(section, { includeAdmin: isAdmin });
+          const items = itemsForSection(section, { includeAdmin: false });
           if (!items.length) return null;
           return (
             <div key={section.id}>

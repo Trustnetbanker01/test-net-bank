@@ -12,7 +12,9 @@ import {
   MessageCircle,
   Plus,
   RefreshCw,
+  Shield,
   User,
+  Users,
   X,
 } from "lucide-react";
 import { openLiveChat } from "@/components/live-chat";
@@ -60,7 +62,8 @@ export function TrustShell({
     router.refresh();
   }
 
-  const isHome = pathname === "/dashboard";
+  const adminDesk = user.role === "ADMIN";
+  const isHome = adminDesk ? pathname === "/dashboard/admin" : pathname === "/dashboard";
 
   return (
     <div className="h-[100dvh] max-h-[100dvh] min-h-0 w-full min-w-0 overflow-hidden bg-trust-surface lg:min-h-[100dvh] lg:min-h-screen">
@@ -138,7 +141,7 @@ export function TrustShell({
             {children}
           </AnimatedMain>
         </div>
-        <MobileBottomNav pathname={pathname} />
+        <MobileBottomNav pathname={pathname} adminDesk={adminDesk} />
         <MobileSupport pathname={pathname} />
 
         {menuOpen && (
@@ -175,14 +178,16 @@ function DesktopSidebar({
         />
       </nav>
 
-      <Link
-        href="/dashboard/deposit"
-        data-tour="nav-add-funds"
-        className="trust-btn trust-btn-primary mt-4 flex items-center justify-center gap-2 bg-trust-primary py-2.5 text-sm font-semibold text-white"
-      >
-        <Plus className="h-4 w-4" />
-        {t("Add Funds")}
-      </Link>
+      {user.role !== "ADMIN" ? (
+        <Link
+          href="/dashboard/deposit"
+          data-tour="nav-add-funds"
+          className="trust-btn trust-btn-primary mt-4 flex items-center justify-center gap-2 bg-trust-primary py-2.5 text-sm font-semibold text-white"
+        >
+          <Plus className="h-4 w-4" />
+          {t("Add Funds")}
+        </Link>
+      ) : null}
       <div className="mt-3">
         <LogoutButton variant="menu" />
       </div>
@@ -319,14 +324,16 @@ function MobileDrawer({
             onNavigate={onClose}
           />
         </nav>
-        <Link
-          href="/dashboard/deposit"
-          className="trust-btn trust-btn-primary mx-3 mb-2 flex items-center justify-center gap-2 bg-trust-primary py-2.5 text-sm font-semibold text-white"
-          onClick={onClose}
-        >
-          <Plus className="h-4 w-4" />
-          {t("Add Funds")}
-        </Link>
+        {user.role !== "ADMIN" ? (
+          <Link
+            href="/dashboard/deposit"
+            className="trust-btn trust-btn-primary mx-3 mb-2 flex items-center justify-center gap-2 bg-trust-primary py-2.5 text-sm font-semibold text-white"
+            onClick={onClose}
+          >
+            <Plus className="h-4 w-4" />
+            {t("Add Funds")}
+          </Link>
+        ) : null}
         <div className="space-y-3 border-t border-[color:var(--trust-border)] p-4">
           <p className="text-xs text-trust-muted">
             {t("Signed in as {email}", { email: user.email })}
@@ -369,14 +376,27 @@ function ProfileThumb({
   );
 }
 
-function MobileBottomNav({ pathname }: { pathname: string }) {
+function MobileBottomNav({
+  pathname,
+  adminDesk,
+}: {
+  pathname: string;
+  adminDesk?: boolean;
+}) {
   const { t } = useI18n();
-  const tabs = [
+  const memberTabs = [
     { href: "/dashboard", label: "Home", icon: Home },
     { href: "/dashboard/send", label: "Send", icon: ArrowLeftRight },
     { href: "/dashboard/transactions", label: "History", icon: Clock },
     { href: "/dashboard/settings", label: "Profile", icon: User },
   ];
+  const adminTabs = [
+    { href: "/dashboard/admin", label: "Admin Console", icon: Shield },
+    { href: "/dashboard/notifications", label: "Alerts", icon: Bell },
+    { href: "/dashboard/team", label: "Team", icon: Users },
+    { href: "/dashboard/settings", label: "Profile", icon: User },
+  ];
+  const tabs = adminDesk ? adminTabs : memberTabs;
 
   return (
     <nav
@@ -384,20 +404,28 @@ function MobileBottomNav({ pathname }: { pathname: string }) {
       aria-label={t("Primary")}
     >
       <div className="trust-bottom-nav__dock">
-        {tabs.slice(0, 2).map((tab) => (
-          <MobileNavTab key={tab.href} tab={tab} pathname={pathname} />
-        ))}
-        <Link
-          href="/dashboard/deposit"
-          data-tour="nav-add-funds"
-          className="trust-bottom-fab"
-          aria-label={t("Add Funds")}
-        >
-          <Plus className="h-6 w-6" strokeWidth={2.35} />
-        </Link>
-        {tabs.slice(2).map((tab) => (
-          <MobileNavTab key={tab.href} tab={tab} pathname={pathname} />
-        ))}
+        {adminDesk ? (
+          tabs.map((tab) => (
+            <MobileNavTab key={tab.href} tab={tab} pathname={pathname} />
+          ))
+        ) : (
+          <>
+            {tabs.slice(0, 2).map((tab) => (
+              <MobileNavTab key={tab.href} tab={tab} pathname={pathname} />
+            ))}
+            <Link
+              href="/dashboard/deposit"
+              data-tour="nav-add-funds"
+              className="trust-bottom-fab"
+              aria-label={t("Add Funds")}
+            >
+              <Plus className="h-6 w-6" strokeWidth={2.35} />
+            </Link>
+            {tabs.slice(2).map((tab) => (
+              <MobileNavTab key={tab.href} tab={tab} pathname={pathname} />
+            ))}
+          </>
+        )}
       </div>
     </nav>
   );
