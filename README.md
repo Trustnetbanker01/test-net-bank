@@ -47,6 +47,8 @@ Check: `GET /api/health/firebase` → `productionReady: true` when the web confi
 
 - **Root directory:** this folder (`trust bank`).
 - **Env:** usually none required — bundled Firebase web config is enough.
+- **HTTPS:** the app redirects `http://` → `https://` and sends HSTS + `upgrade-insecure-requests`. Always open **`https://trust-net-bank.vercel.app`** (or your custom domain with a valid TLS certificate in Vercel → Domains).
+- Optional: `NEXT_PUBLIC_SITE_URL=https://your-domain.com` for canonical URLs in metadata.
 - After deploy: add your `*.vercel.app` URL to Firebase **Authorized domains**, and deploy `firestore.rules` if you changed them.
 
 Seed an empty Firestore desk once (if needed):

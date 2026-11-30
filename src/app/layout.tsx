@@ -19,13 +19,23 @@ const inter = Inter({
   display: "swap",
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://trust-net-bank.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "TrustNet Bank",
     template: "%s · TrustNet Bank",
   },
   description: "TrustNet Bank — mobile-first private banking",
   applicationName: "TrustNet Bank",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: "TrustNet Bank",
+  },
 };
 
 export const viewport: Viewport = {

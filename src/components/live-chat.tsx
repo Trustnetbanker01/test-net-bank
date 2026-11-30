@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useSession } from "@/components/session";
-import { TAWK_SRC } from "@/lib/tawk";
+import { ensureTawkScript } from "@/lib/tawk-loader";
 
 type TawkApi = {
   maximize?: () => void;
@@ -28,54 +28,51 @@ function api() {
   return window.Tawk_API;
 }
 
+function wireTawkHandlers(chat: TawkApi, sessionEmail?: string) {
+  const identify = () => {
+    const attrs: Record<string, string> = { product: "TrustNet Bank" };
+    if (sessionEmail) attrs.email = sessionEmail;
+    chat.setAttributes?.(attrs, () => {});
+    chat.addTags?.(["trustnet-bank"], () => {});
+  };
+  chat.onLoad = () => {
+    chat.hideWidget?.();
+    identify();
+    chat.onChatMinimized = () => {
+      chat.hideWidget?.();
+      document.body.classList.remove("tawk-chat-active");
+    };
+    if (pendingOpen) {
+      pendingOpen = false;
+      chat.showWidget?.();
+      chat.maximize?.();
+      document.body.classList.add("tawk-chat-active");
+    }
+  };
+  identify();
+}
+
 export function openLiveChat() {
-  const chat = api();
-  if (!chat.maximize) {
-    pendingOpen = true;
-    return;
-  }
-  chat.showWidget?.();
-  chat.maximize();
-  document.body.classList.add("tawk-chat-active");
+  void ensureTawkScript().then(() => {
+    const chat = api();
+    wireTawkHandlers(chat);
+    if (!chat.maximize) {
+      pendingOpen = true;
+      return;
+    }
+    chat.showWidget?.();
+    chat.maximize();
+    document.body.classList.add("tawk-chat-active");
+  });
 }
 
 export function LiveChat() {
   const { session } = useSession();
 
   useEffect(() => {
-    const chat = api();
-    const identify = () => {
-      const attrs: Record<string, string> = { product: "TrustNet Bank" };
-      if (session?.email) attrs.email = session.email;
-      chat.setAttributes?.(attrs, () => {});
-      chat.addTags?.(["trustnet-bank"], () => {});
-    };
-    chat.onLoad = () => {
-      chat.hideWidget?.();
-      identify();
-      chat.onChatMinimized = () => {
-        chat.hideWidget?.();
-        document.body.classList.remove("tawk-chat-active");
-      };
-      if (pendingOpen) {
-        pendingOpen = false;
-        chat.showWidget?.();
-        chat.maximize?.();
-        document.body.classList.add("tawk-chat-active");
-      }
-    };
-    identify();
-
-    if (document.getElementById("tawk-embed")) return;
-    window.Tawk_LoadStart = new Date();
-    const script = document.createElement("script");
-    script.id = "tawk-embed";
-    script.async = true;
-    script.src = TAWK_SRC;
-    script.charset = "UTF-8";
-    script.crossOrigin = "*";
-    document.body.appendChild(script);
-  }, [session]);
+    if (!document.getElementById("tawk-embed")) return;
+    wireTawkHandlers(api(), session?.email);
+  }, [session?.email]);
 
   return null;
 }
