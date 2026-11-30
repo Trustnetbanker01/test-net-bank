@@ -42,7 +42,7 @@ export function HomeFeatureNav() {
           return (
             <div key={section.id}>
               <p className="trust-nav-section__title mb-2">{t(section.title)}</p>
-              <ul className="grid grid-cols-2 gap-2 min-[400px]:grid-cols-3">
+              <ul className="grid grid-cols-2 gap-2.5 min-[400px]:grid-cols-3 sm:gap-3">
                 {items.map((item) => {
                   const Icon = item.icon;
                   const active = navItemActive(pathname, item.href);

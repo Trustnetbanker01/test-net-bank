@@ -179,7 +179,7 @@ function HomeMobile(props: HomeScreenProps) {
   const greeting = greetingForHour(new Date().getHours());
 
   return (
-    <div className="trust-stagger-spectacle space-y-5 pb-2">
+    <div className="trust-stagger-spectacle space-y-6 pb-3 max-lg:[&>*]:min-w-0">
       <GreetingBlock
         greeting={greeting}
         firstName={firstName}

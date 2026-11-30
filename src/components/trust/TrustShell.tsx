@@ -63,7 +63,7 @@ export function TrustShell({
   const isHome = pathname === "/dashboard";
 
   return (
-    <div className="min-h-[100dvh] min-h-screen w-full min-w-0 overflow-x-clip bg-trust-surface lg:h-[100dvh] lg:max-h-[100dvh] lg:min-h-0 lg:overflow-hidden">
+    <div className="h-[100dvh] max-h-[100dvh] min-h-0 w-full min-w-0 overflow-hidden bg-trust-surface lg:min-h-[100dvh] lg:min-h-screen">
       {/* —— Desktop —— */}
       <div className="mx-auto hidden h-full min-h-0 w-full min-w-0 max-w-7xl lg:flex xl:max-w-[88rem] 2xl:max-w-[96rem]">
         <DesktopSidebar user={user} pathname={pathname} />
@@ -84,7 +84,7 @@ export function TrustShell({
       </div>
 
       {/* —— Mobile & tablet (reference home pattern) —— */}
-      <div className="mx-auto flex h-[100dvh] max-h-[100dvh] min-h-0 w-full min-w-0 max-w-full flex-col overflow-x-clip px-3 sm:px-5 md:max-w-3xl md:px-6 md:pt-[max(0.25rem,env(safe-area-inset-top))] lg:hidden">
+      <div className="mx-auto flex h-full min-h-0 w-full min-w-0 max-w-full flex-1 flex-col overflow-hidden px-3 sm:px-5 md:max-w-3xl md:px-6 md:pt-[max(0.25rem,env(safe-area-inset-top))] lg:hidden">
         <header className="trust-mobile-topbar z-40 shrink-0 border-b border-[color:var(--trust-border)] pb-2.5 pt-[max(0.5rem,env(safe-area-inset-top))]">
           <div className="flex min-w-0 items-center gap-2">
             <button

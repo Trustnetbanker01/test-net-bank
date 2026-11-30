@@ -30,7 +30,7 @@ export function PageFrame({
   const sub = subtitle ? t(subtitle, subtitleVars) : undefined;
 
   return (
-    <div className="min-w-0 max-w-full space-y-3 sm:space-y-4 lg:space-y-5">
+    <div className="min-w-0 max-w-full space-y-4 sm:space-y-5 lg:space-y-6">
       <PageWayfinder />
       <header
         className={cn(
