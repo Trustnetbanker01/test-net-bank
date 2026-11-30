@@ -50,7 +50,13 @@ export function authErrorMessage(error: unknown) {
   if (code === "auth/network-request-failed" || code === "auth/internal-error") return "The sign-in service could not be reached.";
   if (code === "auth/invalid-api-key" || code.startsWith("auth/api-key-not-valid")) return "Sign-in is not available right now.";
   if (code === "auth/unauthorized-domain") return "This site is not allowed to sign in yet.";
-  if (error instanceof Error && error.message && !/Firebase|auth\//.test(error.message)) return error.message;
+  if (error instanceof Error) {
+    const message = error.message?.trim();
+    if (message) {
+      const sdkOnly = /^Firebase:\s/.test(message) && /\bauth\//.test(message);
+      if (!sdkOnly) return message;
+    }
+  }
   return "Sign-in did not complete.";
 }
 

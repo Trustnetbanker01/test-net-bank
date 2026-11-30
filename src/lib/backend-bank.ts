@@ -6,7 +6,7 @@ export const BACKEND_UNAVAILABLE =
   "Your account could not be loaded from the server. Try again in a moment.";
 
 export const FIRESTORE_SETUP_HINT =
-  "Install the Firebase Admin key (pnpm run firebase:install-key) so the server can read/write desks/presentation in Firestore.";
+  "On Vercel, set FIREBASE_SERVICE_ACCOUNT to your service-account JSON (Project → Settings → Environment Variables), then redeploy.";
 
 async function pullWithToken(token: string) {
   let remote = await pullDesk(token);
