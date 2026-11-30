@@ -18,11 +18,6 @@ import { whenDeskReady } from "@/lib/desk-sync";
 import { isSealed } from "@/lib/sealed";
 import { checkSealedCode, checkSealedPin } from "@/lib/vault-client";
 import { verifyTotp } from "@/lib/totp";
-import { DefaultAdminHint } from "@/components/auth/DefaultAdminHint";
-import {
-  DEFAULT_ADMIN_EMAIL_LABEL,
-  DEFAULT_ADMIN_INITIAL_PASSWORD,
-} from "@/lib/default-admin";
 import { validateForm, forgotPasswordSchema, loginEmailSchema } from "@/lib/validation";
 
 function GoogleMark() {
@@ -100,11 +95,6 @@ export function LoginForm() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    setEmail((current) => current || DEFAULT_ADMIN_EMAIL_LABEL);
-    setPassword((current) => current || DEFAULT_ADMIN_INITIAL_PASSWORD);
-  }, []);
-
-  useEffect(() => {
     if (!session || busy || checks) return;
     router.replace(next);
   }, [session, next, router, busy, checks]);
@@ -164,7 +154,6 @@ export function LoginForm() {
       subtitle={t("Encrypted access to your TrustNet account")}
       titleClassName="lg:hidden"
     >
-        <DefaultAdminHint />
         <form
           className="space-y-1"
           autoComplete="on"

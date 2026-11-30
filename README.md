@@ -11,7 +11,7 @@ Create this user in **Firebase Console → Authentication** (Email/Password) if 
 | **Email** | `Trustnetbanker01@gmail.com` |
 | **Password** | `TrustNet-Admin-2026!` |
 
-Sign in at `/login` (fields are pre-filled). The desk assigns **administrator** to this email when no other admin exists. **Change the password** under **Settings** after the first login.
+Sign in at `/login` (credentials are not shown on the public site). The desk assigns **administrator** to this email when no other admin exists. **Change the password** under **Settings** after the first login.
 
 Seed the Firestore desk (includes this admin profile):
 
