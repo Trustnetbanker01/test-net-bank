@@ -1340,7 +1340,7 @@ export function postAdminNotice(
       title,
       body,
       at,
-      read: false,
+      read: user.id === actorId,
       channel: "admin",
     };
     return { note, tokens: deviceTokens(user) };

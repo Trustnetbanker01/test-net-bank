@@ -11,6 +11,7 @@ import {
   subscribeBank,
   userByEmail,
 } from "@/lib/bank";
+import { alertedNotes, markNotesAlerted } from "@/lib/notice-toast-seen";
 import { toast } from "@/components/toast";
 import { bindFirebasePush } from "@/lib/firebase-push";
 import {
@@ -20,11 +21,14 @@ import {
   showPush,
 } from "@/lib/push";
 import { noteOpenHref } from "@/lib/receipt";
+import { stateNeedsOpen } from "@/lib/vault-client";
 
 export function PushBridge() {
   const { session } = useSession();
   const { t } = useI18n();
-  const seen = useRef<Set<string> | null>(null);
+  const tRef = useRef(t);
+  tRef.current = t;
+  const bootstrapped = useRef(false);
 
   useEffect(() => {
     if (pushStatus() !== "on") return;
@@ -35,30 +39,40 @@ export function PushBridge() {
   }, [session]);
 
   useEffect(() => {
-    seen.current = null;
+    bootstrapped.current = false;
     const read = () => {
       const state = loadBank();
       const user = session ? userByEmail(state, session.email) : null;
       const notes = user ? notesFor(state, user.id) : [];
-      const ids = notes.map((note) => note.id);
-      if (!seen.current) {
-        seen.current = new Set(ids);
+
+      if (!session || !user) return;
+
+      if (!bootstrapped.current) {
+        if (stateNeedsOpen(state)) return;
+        bootstrapped.current = true;
+        markNotesAlerted(user.id, notes.map((note) => note.id));
         return;
       }
+
+      const alerted = alertedNotes(user.id);
       const fresh = notes.filter(
         (note) =>
-          !note.read && !seen.current?.has(note.id) && !noteIsQuiet(note.id),
+          !note.read &&
+          !alerted.has(note.id) &&
+          !noteIsQuiet(note.id),
       );
-      for (const note of notes) seen.current.add(note.id);
-      if (!session || !user || fresh.length === 0) return;
-      const alerts = user ? alertsOf(user) : null;
+      if (fresh.length === 0) return;
+
+      const translate = tRef.current;
+      const alerts = alertsOf(user);
       const visible =
         typeof document !== "undefined" &&
         document.visibilityState === "visible";
+      const toasted: string[] = [];
       for (const note of fresh) {
         if (alerts && !noteAllowsPush(note, alerts)) continue;
-        const title = t(note.title);
-        const body = t(note.body);
+        const title = translate(note.title);
+        const body = translate(note.body);
         const href = noteOpenHref(state, note, {
           id: user.id,
           role: user.role,
@@ -68,11 +82,13 @@ export function PushBridge() {
         } else if (pushStatus() === "on") {
           showPush(title, body, note.id, href).catch(() => undefined);
         }
+        toasted.push(note.id);
       }
+      if (toasted.length) markNotesAlerted(user.id, toasted);
     };
     read();
     return subscribeBank(read);
-  }, [session, t]);
+  }, [session]);
 
   return null;
 }

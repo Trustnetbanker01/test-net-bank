@@ -863,8 +863,8 @@ select {
 }
 .admin-metrics {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   margin: 0 0 16px;
 }
 .admin-metrics > div {
@@ -2070,13 +2070,13 @@ html[dir="rtl"] .date-caret.is-forward {
   }
 
   .admin-metrics {
-    grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 8px;
   }
 
   .admin-metrics > div {
-    padding: 12px 14px;
+    padding: 10px 12px;
     min-width: 0;
+    gap: 8px;
   }
 
   .admin-metrics dd {

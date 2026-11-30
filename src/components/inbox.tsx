@@ -7,7 +7,9 @@ import { Glyph } from "@/components/glyph";
 import { useSession } from "@/components/session";
 import { useI18n } from "@/i18n/provider";
 import { loadBank, markNote, noteIsQuiet, notesFor, subscribeBank, userByEmail, type BankNote } from "@/lib/bank";
+import { alertedNotes, markNotesAlerted } from "@/lib/notice-toast-seen";
 import { noteOpenHref } from "@/lib/receipt";
+import { stateNeedsOpen } from "@/lib/vault-client";
 
 function viewerForInbox(email: string | undefined) {
   if (!email) return null;
@@ -20,14 +22,14 @@ export function Inbox() {
   const pathname = usePathname();
   const { session } = useSession();
   const { t } = useI18n();
-  const seen = useRef<Set<string> | null>(null);
+  const bootstrapped = useRef(false);
   const [notes, setNotes] = useState<BankNote[]>([]);
   const [userId, setUserId] = useState("");
   const [live, setLive] = useState<BankNote[]>([]);
   const onScreen = pathname === "/dashboard/notifications" || pathname.startsWith("/dashboard/notifications/");
 
   useEffect(() => {
-    seen.current = null;
+    bootstrapped.current = false;
     const read = () => {
       if (!session) {
         setNotes([]);
@@ -44,14 +46,20 @@ export function Inbox() {
       const mine = notesFor(state, user.id);
       setNotes(mine);
       setUserId(user.id);
-      const ids = mine.map((note) => note.id);
-      if (!seen.current) {
-        seen.current = new Set(ids);
+
+      if (!bootstrapped.current) {
+        if (stateNeedsOpen(state)) return;
+        bootstrapped.current = true;
+        markNotesAlerted(user.id, mine.map((note) => note.id));
         return;
       }
-      const fresh = mine.filter((note) => !note.read && !seen.current?.has(note.id) && !noteIsQuiet(note.id));
-      for (const note of mine) seen.current.add(note.id);
+
+      const alerted = alertedNotes(user.id);
+      const fresh = mine.filter(
+        (note) => !note.read && !alerted.has(note.id) && !noteIsQuiet(note.id),
+      );
       if (fresh.length === 0) return;
+      markNotesAlerted(user.id, fresh.map((note) => note.id));
       setLive((current) => [...fresh, ...current].slice(0, 3));
     };
     read();
