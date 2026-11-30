@@ -687,6 +687,20 @@ select {
   margin-bottom: 20px;
   min-width: 0;
   max-width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 520px) {
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .cards-desk .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: 16px;
+  }
 }
 .card-face {
   position: relative;
@@ -1847,4 +1861,174 @@ button.admin-back {
 .sheet dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
+}
+
+/* Date picker (react-day-picker) — Blackworld parity for cards, statements, schedule */
+.date-select {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.date-select-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn);
+  background: var(--paper-raised);
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.date-select-button[data-empty="true"] {
+  color: var(--muted);
+}
+
+.date-select-pop {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 4px);
+  inset-inline-start: 0;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 24px));
+  padding: 8px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-box);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.12);
+}
+
+.date-select-pop.is-up {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.date-select .rdp-root {
+  --rdp-accent-color: var(--pine);
+  --rdp-accent-background-color: color-mix(in srgb, var(--pine) 14%, transparent);
+  --rdp-today-color: var(--pine);
+  --rdp-day-height: 40px;
+  --rdp-day-width: 40px;
+  --rdp-day_button-height: 36px;
+  --rdp-day_button-width: 36px;
+  --rdp-day_button-border-radius: var(--radius-btn);
+  --rdp-selected-border: 2px solid var(--pine);
+  --rdp-weekday-opacity: 1;
+  margin: 0;
+  color: var(--ink);
+}
+
+.date-select-month .rdp-month_caption {
+  display: none;
+}
+
+.date-board {
+  display: grid;
+  gap: 8px;
+  width: min(280px, calc(100vw - 48px));
+}
+
+.date-year {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-year > button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--ink);
+}
+
+.date-year > button:disabled {
+  opacity: 0.35;
+}
+
+.date-year > button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pine) 12%, transparent);
+}
+
+.date-caret {
+  display: block;
+  transform: scaleX(-1);
+}
+
+.date-caret.is-forward {
+  transform: none;
+}
+
+html[dir="rtl"] .date-caret {
+  transform: none;
+}
+
+html[dir="rtl"] .date-caret.is-forward {
+  transform: scaleX(-1);
+}
+
+.date-months {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.date-months button {
+  min-height: 40px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.8125rem;
+}
+
+.date-months button[aria-selected="true"] {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: var(--bone);
+}
+
+.date-months button:hover {
+  border-color: var(--pine);
+}
+
+.cards-desk .user-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.cards-desk .card-face {
+  max-width: none;
+}
+
+.cards-desk form.stack {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--trust-border-strong);
+}
+
+@media (max-width: 479px) {
+  .cards-desk .user-actions .text-button {
+    flex: 1 1 calc(50% - 8px);
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .date-select-pop {
+    inset-inline-start: 0;
+    width: min(100%, calc(100vw - 32px));
+  }
 }

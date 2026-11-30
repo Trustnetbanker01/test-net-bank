@@ -382,23 +382,11 @@
   }
 
   .trust-fab-spectacle {
-    position: relative;
-    box-shadow:
-      0 8px 28px color-mix(in srgb, var(--trust-primary) 55%, transparent),
-      0 0 0 0 color-mix(in srgb, var(--trust-primary) 35%, transparent);
-    animation:
-      trust-fab-glow 2.6s ease-in-out infinite,
-      trust-spectacle-nav-aura 2.8s ease-in-out infinite;
+    animation: none;
   }
 
   .trust-fab-spectacle::before {
-    content: "";
-    position: absolute;
-    inset: -5px;
-    border-radius: inherit;
-    border: 2px dashed color-mix(in srgb, #fff 55%, var(--trust-primary));
-    opacity: 0.55;
-    animation: trust-spectacle-fab-orbit 9s linear infinite;
+    content: none;
   }
 
   .trust-bottom-tab--active.trust-bottom-tab--spectacle .trust-bottom-tab__icon {

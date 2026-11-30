@@ -37,7 +37,7 @@ export function PushSubscribePrompt({ userId }: Props) {
     if (busy) return;
     setBusy(true);
     const result = await subscribePushAlerts(userId);
-    setStatus(result.status);
+    setStatus(result.status === "on" ? "on" : pushStatus());
     setBusy(false);
     if (result.status === "on") {
       localStorage.setItem(DISMISS_KEY, "1");

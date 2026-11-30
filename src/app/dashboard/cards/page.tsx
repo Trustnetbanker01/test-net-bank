@@ -126,7 +126,7 @@ export default function CardsPage() {
       subtitle="Linked cards on your account. Adding a card needs your PIN and an admin OTP."
       wide
     >
-      <div className="min-w-0 max-w-full">
+      <div className="cards-desk min-w-0 w-full max-w-full">
         {pendingCard ? (
           <div className="otp-flow-actions mb-4 flex min-w-0 max-w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <button
@@ -238,7 +238,7 @@ export default function CardsPage() {
               />
             </label>
             <label className="field">
-              <span>{t("Expiry")}</span>
+              <span>{t("Expiry (MM/YY)")}</span>
               <DateSelect kind="month" value={expiry} onChange={setExpiry} />
             </label>
           </div>

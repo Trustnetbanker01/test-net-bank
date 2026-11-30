@@ -15,6 +15,9 @@ export function AlertSubscribeCard({ userId }: { userId: string }) {
 
   useEffect(() => {
     setStatus(pushStatus());
+    const onVis = () => setStatus(pushStatus());
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
   if (status === "on" || status === "unsupported") return null;

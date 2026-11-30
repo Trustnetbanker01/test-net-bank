@@ -390,7 +390,7 @@ function MobileBottomNav({ pathname }: { pathname: string }) {
         <Link
           href="/dashboard/deposit"
           data-tour="nav-add-funds"
-          className="trust-bottom-fab trust-fab-spectacle"
+          className="trust-bottom-fab"
           aria-label={t("Add Funds")}
         >
           <Plus className="h-6 w-6" strokeWidth={2.35} />

@@ -327,7 +327,7 @@ function MobileBottomNav({ pathname }: { pathname: string }) {
         {tabs.slice(0, 2).map((tab) => (
           <MobileNavTab key={tab.href} tab={tab} pathname={pathname} />
         ))}
-        <Link href="/dashboard/deposit" className="trust-bottom-fab trust-fab-spectacle" aria-label={t("Deposit")}>
+        <Link href="/dashboard/deposit" className="trust-bottom-fab" aria-label={t("Deposit")}>
           <DeskIcon name="plus" className="h-6 w-6" />
         </Link>
         {tabs.slice(2).map((tab) => (

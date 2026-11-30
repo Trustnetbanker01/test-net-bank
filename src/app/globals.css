@@ -608,17 +608,17 @@ a.rounded-full,
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .trust-bottom-fab {
-    animation: trust-fab-glow 3.2s ease-in-out infinite;
-  }
+.trust-bottom-fab {
+  animation: none;
+}
 
+@media (prefers-reduced-motion: no-preference) {
   .trust-bottom-fab:hover {
-    transform: translateY(-2px) scale(1.04);
+    transform: translateY(-2px) scale(1.03);
   }
 
   .trust-bottom-fab:active {
-    transform: scale(0.96);
+    transform: scale(0.97);
   }
 }
 
