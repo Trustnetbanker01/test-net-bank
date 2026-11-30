@@ -1711,6 +1711,12 @@ a.rounded-full,
 /* —— Language & currency pickers (Blackworld pattern) —— */
 .lang {
   position: relative;
+  flex-shrink: 0;
+}
+
+.trust-mobile-toolbar .lang,
+.trust-mobile-topbar .lang {
+  flex-shrink: 0;
 }
 
 .lang-button,
@@ -1749,6 +1755,32 @@ a.rounded-full,
   background: var(--trust-chrome);
   border: 1px solid var(--trust-border-strong);
   border-radius: var(--trust-radius-card);
+}
+
+.lang-menu--portal {
+  z-index: 160;
+  box-shadow:
+    0 4px 6px rgb(15 23 42 / 0.06),
+    0 16px 40px rgb(15 23 42 / 0.14);
+}
+
+.lang-button__code {
+  max-width: 2.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1023px) {
+  .lang-scroll {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+
+  .lang-menu--portal {
+    max-width: min(280px, calc(100vw - 16px));
+  }
 }
 
 .lang-search {
