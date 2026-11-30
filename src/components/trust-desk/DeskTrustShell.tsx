@@ -67,7 +67,7 @@ export function DeskTrustShell({ children }: { children: React.ReactNode }) {
         <DesktopSupport />
       </div>
 
-      <div className="mx-auto flex min-h-[100dvh] w-full min-w-0 max-w-full flex-col overflow-x-clip px-3.5 sm:px-5 md:px-6 lg:hidden">
+      <div className="mx-auto flex h-[100dvh] max-h-[100dvh] min-h-0 w-full min-w-0 max-w-full flex-col overflow-x-clip px-3.5 sm:px-5 md:px-6 lg:hidden">
         <header className="trust-mobile-topbar z-40 shrink-0 border-b border-[color:var(--trust-border)] pb-2.5 pt-[max(0.5rem,env(safe-area-inset-top))]">
           <div className="flex min-w-0 items-center gap-2">
             <button

@@ -10,6 +10,12 @@ export type FirebaseServiceAccount = {
   project_id: string;
 };
 
+function normalizePrivateKey(key: string) {
+  const trimmed = key.trim();
+  if (trimmed.includes("\\n")) return trimmed.replace(/\\n/g, "\n");
+  return trimmed;
+}
+
 function parseAccountJson(raw: string): FirebaseServiceAccount | null {
   try {
     const json = raw.trim().startsWith("{")
@@ -19,20 +25,24 @@ function parseAccountJson(raw: string): FirebaseServiceAccount | null {
     if (!parsed.client_email || !parsed.private_key || !parsed.project_id)
       return null;
     return {
-      client_email: parsed.client_email,
-      private_key: parsed.private_key,
-      project_id: parsed.project_id,
+      client_email: parsed.client_email.trim(),
+      private_key: normalizePrivateKey(parsed.private_key),
+      project_id: parsed.project_id.trim(),
     };
   } catch {
     return null;
   }
 }
 
+function isServerlessHost() {
+  return process.env.VERCEL === "1" || Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
+}
+
 function readAccountFile(filePath: string): FirebaseServiceAccount | null {
   try {
     const resolved = path.isAbsolute(filePath)
       ? filePath
-      : path.join(process.cwd(), filePath);
+      : path.join(/* turbopackIgnore: true */ process.cwd(), filePath);
     if (!existsSync(resolved)) return null;
     return parseAccountJson(readFileSync(resolved, "utf8"));
   } catch {
@@ -55,31 +65,33 @@ export function loadFirebaseServiceAccount(): FirebaseServiceAccount | null {
   const pathEnv =
     process.env.FIREBASE_SERVICE_ACCOUNT_PATH?.trim() ||
     process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim();
-  if (pathEnv) {
+  if (pathEnv && !isServerlessHost()) {
     cached = readAccountFile(pathEnv);
     if (cached) return cached;
   }
 
-  const secureDefault = path.join(
-    os.homedir(),
-    ".config",
-    "trust-net-bank",
-    "firebase-service-account.json",
-  );
-  if (existsSync(secureDefault)) {
-    cached = readAccountFile(secureDefault);
-    if (cached) return cached;
-  }
+  if (!isServerlessHost()) {
+    const secureDefault = path.join(
+      os.homedir(),
+      ".config",
+      "trust-net-bank",
+      "firebase-service-account.json",
+    );
+    if (existsSync(secureDefault)) {
+      cached = readAccountFile(secureDefault);
+      if (cached) return cached;
+    }
 
-  for (const candidate of [
-    "firebase-service-account.json",
-    "service-account.json",
-    "trust-net-bank-firebase-adminsdk.json",
-  ]) {
-    const hit = readAccountFile(candidate);
-    if (hit) {
-      cached = hit;
-      return cached;
+    for (const candidate of [
+      "firebase-service-account.json",
+      "service-account.json",
+      "trust-net-bank-firebase-adminsdk.json",
+    ]) {
+      const hit = readAccountFile(candidate);
+      if (hit) {
+        cached = hit;
+        return cached;
+      }
     }
   }
 

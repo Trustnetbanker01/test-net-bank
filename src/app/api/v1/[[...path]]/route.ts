@@ -9,14 +9,25 @@ export const maxDuration = 60;
 
 function cors(request: Request) {
   const headers = new Headers();
-  const origin = request.headers.get("origin");
-  if (origin) {
-    headers.set("Access-Control-Allow-Origin", origin);
-    headers.set("Vary", "Origin");
-  }
   headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
   headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   headers.set("Cache-Control", "no-store");
+  if (sameOrigin(request)) {
+    const origin = request.headers.get("origin");
+    const allow =
+      origin ??
+      (() => {
+        try {
+          return new URL(request.url).origin;
+        } catch {
+          return "";
+        }
+      })();
+    if (allow) {
+      headers.set("Access-Control-Allow-Origin", allow);
+      headers.set("Vary", "Origin");
+    }
+  }
   return headers;
 }
 
@@ -41,7 +52,12 @@ function deskBusy(error: unknown) {
 }
 
 async function handle(request: Request, method: string, path: string[]) {
-  if (method === "OPTIONS") return new Response(null, { status: 204, headers: cors(request) });
+  if (method === "OPTIONS") {
+    if (!sameOrigin(request)) {
+      return json(request, 403, { error: "forbidden" });
+    }
+    return new Response(null, { status: 204, headers: cors(request) });
+  }
   const length = Number(request.headers.get("content-length") ?? 0);
   if (length > 40_000) return json(request, 413, { error: "invalid" });
   let body: unknown = null;

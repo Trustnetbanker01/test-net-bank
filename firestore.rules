@@ -1,9 +1,36 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Shared desk book (server also uses Admin SDK — bypasses rules).
-    match /desks/{document=**} {
-      allow read, write: if request.auth != null;
-    }
+  function signedIn() {
+    return request.auth != null;
+  }
+
+  // Canonical desk book — server Admin SDK only (never direct client access).
+  match /desks/presentation {
+    allow read, write: if false;
+  }
+
+  // Profile photos and inbox boxes — API uses Admin SDK; block direct client reads.
+  match /desks/photo_{userId} {
+    allow read, write: if false;
+  }
+
+  match /desks/user_{userId} {
+    allow read, write: if false;
+  }
+
+  // Live notice fan-out (signed-in clients subscribe; admin clients may publish).
+  match /desks/live {
+    allow read: if signedIn();
+    allow create, update: if signedIn()
+      && request.resource.data.keys().hasOnly(['items'])
+      && request.resource.data.items is list
+      && request.resource.data.items.size() <= 40;
+    allow delete: if false;
+  }
+
+  match /desks/{docId} {
+    allow read, write: if false;
+  }
   }
 }

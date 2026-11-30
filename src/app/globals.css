@@ -164,8 +164,10 @@ body {
   [data-trust-scroll="marketing"],
   [data-trust-scroll="main"] {
     overflow-x: clip;
-    overflow-y: visible;
-    overscroll-behavior: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
   }
 }
 
