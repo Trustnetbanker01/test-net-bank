@@ -4,12 +4,6 @@ export const DEFAULT_ADMIN_EMAIL = "trustnetbanker01@gmail.com";
 /** Display form for forms and help copy. */
 export const DEFAULT_ADMIN_EMAIL_LABEL = "Trustnetbanker01@gmail.com";
 
-/**
- * Initial Firebase password for the default admin (change after first sign-in).
- * Shown on sign-in for bootstrap only; not a server secret.
- */
-export const DEFAULT_ADMIN_INITIAL_PASSWORD = "TrustNet-Admin-2026!";
-
 export function isDefaultAdminEmail(email: string) {
   return email.trim().toLowerCase() === DEFAULT_ADMIN_EMAIL;
 }
