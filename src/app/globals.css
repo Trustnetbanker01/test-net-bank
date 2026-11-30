@@ -2585,12 +2585,13 @@ a.rounded-full,
 
 .trust-admin-metrics dt {
   margin: 0.15rem 0 0;
-  font-size: 1.35rem;
+  font-size: clamp(1.1rem, 2.2vw + 0.65rem, 1.35rem);
   font-weight: 600;
   letter-spacing: -0.03em;
-  line-height: 1;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
   color: var(--foreground);
+  overflow-wrap: anywhere;
 }
 
 .trust-admin-metrics dd {
@@ -3472,7 +3473,7 @@ a.rounded-full,
   }
 
   .trust-admin-metrics dt {
-    font-size: 1.15rem;
+    font-size: clamp(1.05rem, 4.5vw, 1.15rem);
   }
 
   .trust-admin-metrics dd {
@@ -3676,35 +3677,33 @@ a.rounded-full,
   }
 }
 
-/* —— Glass toast —— */
+/* —— Toast (top, solid) —— */
 .trust-glass-toast {
   position: fixed;
   z-index: 500;
   left: 50%;
-  bottom: max(1rem, env(safe-area-inset-bottom));
+  top: max(0.75rem, env(safe-area-inset-top));
   width: min(26rem, calc(100vw - 2rem));
-  transform: translateX(-50%) translateY(12px);
+  transform: translateX(-50%) translateY(calc(-100% - 0.5rem));
   opacity: 0;
   pointer-events: none;
-  padding: 0.8rem 1.05rem;
+  padding: 0.75rem 1rem;
   border-radius: var(--trust-radius-card);
-  border: 1px solid color-mix(in srgb, var(--trust-border-strong) 70%, transparent);
-  background: color-mix(in srgb, var(--trust-card) 78%, transparent);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--trust-border-strong);
+  background: var(--trust-card);
   box-shadow:
-    0 16px 48px color-mix(in srgb, var(--foreground) 14%, transparent),
-    inset 0 1px 0 color-mix(in srgb, #ffffff 55%, transparent);
+    0 12px 40px color-mix(in srgb, var(--foreground) 12%, transparent),
+    0 1px 0 color-mix(in srgb, var(--foreground) 6%, transparent);
   transition:
     opacity 0.28s ease,
     transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark .trust-glass-toast {
-  background: color-mix(in srgb, var(--trust-card) 62%, transparent);
+  background: var(--trust-card);
   box-shadow:
-    0 16px 48px color-mix(in srgb, #000000 45%, transparent),
-    inset 0 1px 0 color-mix(in srgb, #ffffff 8%, transparent);
+    0 12px 40px color-mix(in srgb, #000000 50%, transparent),
+    0 1px 0 color-mix(in srgb, #ffffff 6%, transparent);
 }
 
 .trust-glass-toast--show {
@@ -3800,19 +3799,13 @@ a.rounded-full,
   }
 }
 
-@media (max-width: 1023px) {
-  .trust-glass-toast {
-    bottom: max(5.65rem, calc(env(safe-area-inset-bottom) + 0.75rem));
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .trust-glass-toast {
     transition: opacity 0.15s ease;
-    transform: translateX(-50%);
+    transform: translateX(-50%) translateY(calc(-100% - 0.5rem));
   }
   .trust-glass-toast--show {
-    transform: translateX(-50%);
+    transform: translateX(-50%) translateY(0);
   }
 }
 
