@@ -1,4 +1,5 @@
 import { createHash, createPublicKey, createVerify } from "node:crypto";
+import { firebaseServerConfig } from "@/lib/firebase";
 import { publicFirebaseConfig } from "@/lib/firebase-public";
 
 const verified = new Map<string, { email: string; exp: number }>();
@@ -34,7 +35,8 @@ async function emailFromIdToken(token: string) {
   } catch {
     return null;
   }
-  const projects = [publicFirebaseConfig.projectId, process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID].filter(
+  const activeProjectId = firebaseServerConfig().projectId;
+  const projects = [publicFirebaseConfig.projectId, activeProjectId].filter(
     (id): id is string => Boolean(id),
   );
   if (header.alg !== "RS256" || !header.kid) return null;
@@ -75,7 +77,7 @@ export function sameOrigin(request: Request) {
 
 /** The signed-in email, "" when Firebase is not configured, or null when the token is missing. */
 export async function signedEmail(request: Request) {
-  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY || publicFirebaseConfig.apiKey;
+  const apiKey = firebaseServerConfig().apiKey;
   if (!apiKey) return "";
   const header = request.headers.get("authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";

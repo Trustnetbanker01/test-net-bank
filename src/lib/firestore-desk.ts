@@ -2,8 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import type { BankState } from "@/lib/bank";
 import { adminDb } from "@/lib/firebase-admin";
 import { googleAccessToken } from "@/lib/fcm-send";
-import { publicFirebaseConfig } from "@/lib/firebase-public";
-import { firebaseWebConfig } from "@/lib/firebase";
+import { firebaseServerConfig } from "@/lib/firebase";
 
 export type DeskRecord = { revision: number; state: BankState };
 
@@ -20,7 +19,7 @@ export function deskToken() {
 }
 
 function activeFirebaseConfig() {
-  return firebaseWebConfig() ?? publicFirebaseConfig;
+  return firebaseServerConfig();
 }
 
 function projectId() {

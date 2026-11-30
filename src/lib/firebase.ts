@@ -1,4 +1,4 @@
-import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
+import { getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { createUserWithEmailAndPassword, getAuth, sendEmailVerification, signOut, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 import { publicFirebaseConfig } from "@/lib/firebase-public";
@@ -19,32 +19,71 @@ let loadingConfig: Promise<FirebaseWebConfig | null> | null = null;
 function isWebConfig(value: unknown): value is FirebaseWebConfig {
   if (!value || typeof value !== "object") return false;
   const row = value as FirebaseWebConfig;
-  return Boolean(row.apiKey && row.authDomain && row.projectId && row.appId);
+  return (
+    typeof row.apiKey === "string" &&
+    Boolean(row.apiKey.trim()) &&
+    typeof row.authDomain === "string" &&
+    Boolean(row.authDomain.trim()) &&
+    typeof row.projectId === "string" &&
+    Boolean(row.projectId.trim()) &&
+    typeof row.appId === "string" &&
+    Boolean(row.appId.trim())
+  );
 }
 
-export function firebaseWebConfig(): FirebaseWebConfig | null {
-  if (runtimeConfig) return runtimeConfig;
+function completeWebConfig(config: FirebaseWebConfig): FirebaseWebConfig | null {
+  return isWebConfig(config) ? config : null;
+}
+
+function bundledFirebaseConfig(): FirebaseWebConfig | null {
   const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
   const authDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN;
   const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
   const appId = process.env.NEXT_PUBLIC_FIREBASE_APP_ID;
-  if (!apiKey || !authDomain || !projectId || !appId) return publicFirebaseConfig;
-  return {
-    apiKey,
-    authDomain,
-    projectId,
-    appId,
+  return completeWebConfig({
+    apiKey: apiKey ?? "",
+    authDomain: authDomain ?? "",
+    projectId: projectId ?? "",
+    appId: appId ?? "",
     storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || undefined,
     messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || undefined,
     measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || undefined,
-  };
+  });
 }
 
-/** Loads the web config from the server when the built page does not contain it. */
+function runtimeFirebaseConfig(): FirebaseWebConfig | null {
+  const apiKey = process.env.FIREBASE_API_KEY;
+  const authDomain = process.env.FIREBASE_AUTH_DOMAIN;
+  const projectId = process.env.FIREBASE_PROJECT_ID;
+  const appId = process.env.FIREBASE_APP_ID;
+  return completeWebConfig({
+    apiKey: apiKey ?? "",
+    authDomain: authDomain ?? "",
+    projectId: projectId ?? "",
+    appId: appId ?? "",
+    storageBucket: process.env.FIREBASE_STORAGE_BUCKET || undefined,
+    messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID || undefined,
+    measurementId: process.env.FIREBASE_MEASUREMENT_ID || undefined,
+  });
+}
+
+export function firebaseWebConfig(): FirebaseWebConfig | null {
+  return runtimeConfig ?? bundledFirebaseConfig() ?? publicFirebaseConfig;
+}
+
+export function firebaseServerConfig(): FirebaseWebConfig {
+  return (
+    runtimeConfig ??
+    bundledFirebaseConfig() ??
+    runtimeFirebaseConfig() ??
+    publicFirebaseConfig
+  );
+}
+
+/** Loads the active web config from the server before Firebase initializes. */
 export function ensureFirebaseConfig() {
-  const ready = firebaseWebConfig();
-  if (ready) return Promise.resolve(ready);
-  if (typeof window === "undefined") return Promise.resolve(null);
+  if (runtimeConfig) return Promise.resolve(runtimeConfig);
+  if (typeof window === "undefined") return Promise.resolve(firebaseWebConfig());
   if (!loadingConfig) {
     loadingConfig = fetch("/api/firebase-config", { cache: "no-store" })
       .then((res) => (res.ok ? res.text() : ""))
@@ -53,16 +92,18 @@ export function ensureFirebaseConfig() {
         const end = text.lastIndexOf(";");
         if (start < 0 || end <= start) return null;
         const parsed = JSON.parse(text.slice(start + 1, end)) as unknown;
-        if (!isWebConfig(parsed)) {
-          loadingConfig = null;
-          return null;
-        }
-        runtimeConfig = parsed;
-        return parsed;
+        return isWebConfig(parsed) ? parsed : null;
+      })
+      .then((config) => {
+        runtimeConfig = config ?? firebaseWebConfig();
+        return runtimeConfig;
       })
       .catch(() => {
+        runtimeConfig = firebaseWebConfig();
+        return runtimeConfig;
+      })
+      .finally(() => {
         loadingConfig = null;
-        return null;
       });
   }
   return loadingConfig;
@@ -83,7 +124,8 @@ export function authReturnSettings() {
 export function firebaseApp(): FirebaseApp | null {
   const config = firebaseWebConfig();
   if (!config) return null;
-  return getApps().length ? getApp() : initializeApp(config);
+  const existing = getApps().find((app) => app.name === "[DEFAULT]");
+  return existing ?? initializeApp(config);
 }
 
 export function firebaseAuth(): Auth | null {
@@ -108,6 +150,7 @@ export function firebaseDb(): Firestore | null {
 
 /** Creates a sign-in on a second app so the current desk session stays signed in. */
 export async function createPresentationUser(email: string, password: string) {
+  await ensureFirebaseConfig();
   const config = firebaseWebConfig();
   if (!config) throw new Error("Sign-in is not available, so this account cannot be opened.");
   const name = "trustnet-provision";

@@ -67,7 +67,7 @@ export function DeskTrustShell({ children }: { children: React.ReactNode }) {
         <DesktopSupport />
       </div>
 
-      <div className="mx-auto flex h-[100dvh] max-h-[100dvh] w-full min-w-0 max-w-full flex-col overflow-hidden px-3.5 sm:px-5 md:px-6 lg:hidden">
+      <div className="mx-auto flex min-h-[100dvh] w-full min-w-0 max-w-full flex-col overflow-x-clip px-3.5 sm:px-5 md:px-6 lg:hidden">
         <header className="trust-mobile-topbar z-40 shrink-0 border-b border-[color:var(--trust-border)] pb-2.5 pt-[max(0.5rem,env(safe-area-inset-top))]">
           <div className="flex min-w-0 items-center gap-2">
             <button
@@ -121,7 +121,7 @@ export function DeskTrustShell({ children }: { children: React.ReactNode }) {
 
         <div className="trust-live-ambient trust-main-ambient relative flex min-h-0 min-w-0 flex-1 flex-col">
           <TrustAuroraField contained />
-          <AnimatedMain className="relative z-[1] flex-1 min-h-0 min-w-0 pb-[5.75rem] pt-1 sm:pb-24">
+          <AnimatedMain className="relative z-[1] flex-1 min-h-0 min-w-0 pb-[max(5.75rem,calc(env(safe-area-inset-bottom)+4.75rem))] pt-1 sm:pb-24">
             {children}
           </AnimatedMain>
         </div>

@@ -1,5 +1,5 @@
 import { firebaseServiceAccountConfigured } from "@/lib/firebase-service-account";
-import { publicFirebaseConfig } from "@/lib/firebase-public";
+import { firebaseServerConfig } from "@/lib/firebase";
 import { sameOrigin } from "@/lib/request-guard";
 
 export const dynamic = "force-dynamic";
@@ -8,10 +8,12 @@ export async function GET(request: Request) {
   if (!sameOrigin(request)) {
     return Response.json({ error: "forbidden" }, { status: 403 });
   }
+  const config = firebaseServerConfig();
   return Response.json(
     {
-      projectId: publicFirebaseConfig.projectId,
-      clientConfigured: Boolean(publicFirebaseConfig.apiKey && publicFirebaseConfig.appId),
+      projectId: config.projectId,
+      authDomain: config.authDomain,
+      clientConfigured: Boolean(config.apiKey && config.appId),
       serverFirestore: firebaseServiceAccountConfigured() ? "service-account" : "not-configured",
       deskStorage: "firestore-only",
     },

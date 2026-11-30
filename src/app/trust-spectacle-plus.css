@@ -1,4 +1,4 @@
-/* Extra spectacle — spotlight, meteors, tilt, skeleton shimmer, click bursts */
+/* Extra spectacle — meteors, tilt, skeleton shimmer */
 
 @property --spectacle-tilt-x {
   syntax: "<angle>";
@@ -61,17 +61,6 @@
   }
   100% {
     transform: perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(0);
-  }
-}
-
-@keyframes trust-click-burst-anim {
-  0% {
-    opacity: 0.75;
-    transform: translate(-50%, -50%) scale(0.25);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(2.8);
   }
 }
 
@@ -145,55 +134,7 @@
   animation: trust-spectacle-prism-spin 14s linear infinite;
 }
 
-.trust-click-burst-root {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 9997;
-  overflow: hidden;
-}
-
-.trust-click-burst {
-  position: fixed;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--trust-primary) 70%, #fff);
-  box-shadow:
-    0 0 24px color-mix(in srgb, var(--trust-primary) 55%, transparent),
-    inset 0 0 12px rgb(255 255 255 / 0.45);
-  animation: trust-click-burst-anim 0.68s var(--trust-ease-out-expo) both;
-  transform: translate(-50%, -50%);
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .trust-live-ambient,
-  .trust-main-ambient {
-    --trust-spot-x: 50%;
-    --trust-spot-y: 35%;
-  }
-
-  .trust-main-ambient::before {
-    position: absolute;
-    inset: -20%;
-  }
-
-  .trust-main-ambient::after {
-    content: "";
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background: radial-gradient(
-      520px circle at var(--trust-spot-x) var(--trust-spot-y),
-      color-mix(in srgb, var(--trust-primary) 18%, transparent),
-      transparent 68%
-    );
-    mix-blend-mode: soft-light;
-    opacity: 0.85;
-    transition: opacity 0.35s ease;
-  }
-
   .animate-trust-spectacle-main {
     animation: trust-spectacle-main-blur-in 0.62s var(--trust-ease-out-expo) both;
   }
@@ -295,10 +236,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .trust-spectacle-meteors,
-  .trust-spectacle-prism,
-  .trust-click-burst-root,
-  .trust-live-ambient::after,
-  .trust-main-ambient::after {
+  .trust-spectacle-prism {
     display: none !important;
   }
 }

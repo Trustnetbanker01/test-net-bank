@@ -12,9 +12,12 @@ export type FirebaseServiceAccount = {
 
 function parseAccountJson(raw: string): FirebaseServiceAccount | null {
   try {
-    const json = raw.trim().startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf8");
+    const json = raw.trim().startsWith("{")
+      ? raw
+      : Buffer.from(raw, "base64").toString("utf8");
     const parsed = JSON.parse(json) as Partial<FirebaseServiceAccount>;
-    if (!parsed.client_email || !parsed.private_key || !parsed.project_id) return null;
+    if (!parsed.client_email || !parsed.private_key || !parsed.project_id)
+      return null;
     return {
       client_email: parsed.client_email,
       private_key: parsed.private_key,
@@ -27,7 +30,9 @@ function parseAccountJson(raw: string): FirebaseServiceAccount | null {
 
 function readAccountFile(filePath: string): FirebaseServiceAccount | null {
   try {
-    const resolved = path.isAbsolute(filePath) ? filePath : path.join(process.cwd(), filePath);
+    const resolved = path.isAbsolute(filePath)
+      ? filePath
+      : path.join(process.cwd(), filePath);
     if (!existsSync(resolved)) return null;
     return parseAccountJson(readFileSync(resolved, "utf8"));
   } catch {
@@ -66,7 +71,11 @@ export function loadFirebaseServiceAccount(): FirebaseServiceAccount | null {
     if (cached) return cached;
   }
 
-  for (const candidate of ["firebase-service-account.json", "service-account.json", "trust-net-bank-firebase-adminsdk.json"]) {
+  for (const candidate of [
+    "firebase-service-account.json",
+    "service-account.json",
+    "trust-net-bank-firebase-adminsdk.json",
+  ]) {
     const hit = readAccountFile(candidate);
     if (hit) {
       cached = hit;

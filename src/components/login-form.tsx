@@ -86,8 +86,6 @@ export function LoginForm() {
   const { t } = useI18n();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [emailOpen, setEmailOpen] = useState(false);
-  const [passwordOpen, setPasswordOpen] = useState(false);
   const [pin, setPin] = useState("");
   const [code, setCode] = useState("");
   const [checks, setChecks] = useState<{ pin: boolean; code: boolean } | null>(
@@ -158,7 +156,7 @@ export function LoginForm() {
     >
         <form
           className="space-y-1"
-          autoComplete="off"
+          autoComplete="on"
           onSubmit={(event) => {
             event.preventDefault();
             if (busy) return;
@@ -201,13 +199,9 @@ export function LoginForm() {
             label="Email"
             name="login-email"
             type="email"
-            autoComplete="off"
-            readOnly={!emailOpen}
+            autoComplete="email"
+            inputMode="email"
             value={email}
-            onFocus={(event) => {
-              event.currentTarget.readOnly = false;
-              setEmailOpen(true);
-            }}
             onChange={(event) => {
               setEmail(event.target.value);
               setChecks(null);
@@ -221,13 +215,8 @@ export function LoginForm() {
               label="Password"
               name="login-secret"
               type="password"
-              autoComplete="off"
-              readOnly={!passwordOpen}
+              autoComplete="current-password"
               value={password}
-              onFocus={(event) => {
-                event.currentTarget.readOnly = false;
-                setPasswordOpen(true);
-              }}
               onChange={(event) => {
                 setPassword(event.target.value);
                 setChecks(null);
