@@ -101,14 +101,18 @@ html {
   }
 }
 
-body:has([data-trust-scroll="main"]) {
+body:has([data-trust-scroll="main"]),
+body:has([data-trust-scroll="auth"]),
+body:has([data-trust-scroll="marketing"]) {
   overflow: hidden;
   height: 100%;
   max-height: 100dvh;
   overscroll-behavior: none;
 }
 
-html:has([data-trust-scroll="main"]) {
+html:has([data-trust-scroll="main"]),
+html:has([data-trust-scroll="auth"]),
+html:has([data-trust-scroll="marketing"]) {
   overflow: hidden;
   height: 100%;
   max-height: 100dvh;
@@ -190,6 +194,19 @@ body {
     transform-style: flat;
     filter: none;
     backface-visibility: visible;
+  }
+
+  .trust-auth-spectacle-shell .auth-form-shell,
+  [data-trust-scroll="auth"] .animate-trust-spectacle-page {
+    animation: none;
+    transform: none;
+    transform-style: flat;
+    filter: none;
+    backface-visibility: visible;
+  }
+
+  [data-auth-form="register"] {
+    scroll-padding-bottom: max(2rem, env(safe-area-inset-bottom));
   }
 }
 

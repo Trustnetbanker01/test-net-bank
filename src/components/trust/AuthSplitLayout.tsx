@@ -20,13 +20,13 @@ export function AuthSplitLayout({
     <div
       data-trust-scroll="auth"
       data-auth-form={isRegister ? "register" : undefined}
-      className="trust-live-ambient trust-auth-spectacle-shell trust-scroll-area min-h-[100dvh] w-full min-w-0 overflow-x-clip overflow-y-auto overscroll-y-contain bg-trust-surface text-foreground"
+      className="trust-live-ambient trust-auth-spectacle-shell trust-scroll-area h-[100dvh] max-h-[100dvh] min-h-0 w-full min-w-0 overflow-x-clip overflow-y-auto overscroll-y-contain bg-trust-surface text-foreground"
     >
       <TrustAuroraField />
       <ThemeFloatingToggle />
       <div
         className={cn(
-          "mx-auto flex w-full min-w-0 max-w-lg flex-col px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(3.75rem,env(safe-area-inset-top))] sm:px-6 sm:pt-[max(4.25rem,env(safe-area-inset-top))] md:max-w-2xl md:px-8 lg:box-border lg:min-h-[100dvh] lg:max-w-6xl lg:flex-row lg:items-center lg:justify-center lg:gap-12 lg:px-8 lg:py-10 xl:max-w-7xl xl:gap-16 2xl:max-w-[90rem]",
+          "mx-auto flex w-full min-w-0 max-w-lg flex-col px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(3.75rem,env(safe-area-inset-top))] sm:px-6 sm:pb-[max(2.25rem,env(safe-area-inset-bottom))] sm:pt-[max(4.25rem,env(safe-area-inset-top))] md:max-w-2xl md:px-8 lg:box-border lg:min-h-[100dvh] lg:max-w-6xl lg:flex-row lg:items-center lg:justify-center lg:gap-12 lg:px-8 lg:py-10 xl:max-w-7xl xl:gap-16 2xl:max-w-[90rem]",
           isRegister ? "sm:max-w-lg md:max-w-3xl" : "sm:max-w-md",
         )}
       >

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { BankCard } from "@/components/ui/BankCard";
 import { Button } from "@/components/ui/Button";
@@ -38,6 +38,8 @@ export function ApplyForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [referral, setReferral] = useState("");
+  /** True while this form is creating an account (skip generic session redirect). */
+  const signupActive = useRef(false);
 
   useEffect(() => {
     const code = searchParams.get("ref")?.trim().toUpperCase() ?? "";
@@ -45,7 +47,7 @@ export function ApplyForm() {
   }, [searchParams]);
 
   useEffect(() => {
-    if (!session || busy) return;
+    if (!session || busy || signupActive.current) return;
     router.replace("/dashboard");
   }, [session, router, busy]);
 
@@ -77,40 +79,58 @@ export function ApplyForm() {
       return;
     }
     setBusy(true);
+    signupActive.current = true;
     const email = form.email.trim();
     const name = `${form.first.trim()} ${form.last.trim()}`.trim();
     void (async () => {
-      await signUp(email, form.password);
-      await whenDeskReady();
-      if (userByEmail(loadBank(), email)) {
-        await undoSignIn();
-        setErrors({ _form: t("That email already has an account.") });
-        return;
-      }
-      const result = addUser({
-        name,
-        email,
-        phone: form.phone.trim(),
-        pin: form.pin,
-        balance: 0,
-        issueCard: false,
-      });
-      if (result.error) {
-        await undoSignIn();
-        setErrors({ _form: result.error });
-        return;
-      }
-      if (referral) linkReferral(referral, name, email);
-      router.push("/dashboard/settings?setup=currency");
-    })()
-      .catch((reason: unknown) => {
+      try {
+        await signUp(email, form.password);
+        await whenDeskReady();
+        if (userByEmail(loadBank(), email)) {
+          await undoSignIn();
+          signupActive.current = false;
+          setErrors({ _form: t("That email already has an account.") });
+          setBusy(false);
+          return;
+        }
+        const result = addUser({
+          name,
+          email,
+          phone: form.phone.trim(),
+          pin: form.pin,
+          balance: 0,
+          issueCard: false,
+        });
+        if (result.error) {
+          await undoSignIn();
+          signupActive.current = false;
+          setErrors({ _form: result.error });
+          setBusy(false);
+          return;
+        }
+        if (referral) linkReferral(referral, name, email);
+        router.push("/dashboard/settings?setup=currency");
+        /* Keep busy + form visible until navigation unmounts */
+      } catch (reason: unknown) {
+        signupActive.current = false;
         setErrors({ _form: authErrorMessage(reason) });
-      })
-      .finally(() => setBusy(false));
+        setBusy(false);
+      }
+    })();
   }
 
-  if (session && !busy) {
-    return <div className="app-hold min-h-[14rem] w-full" aria-busy aria-label={t("Create account")} />;
+  if (session && !signupActive.current) {
+    return (
+      <BankCard
+        className="auth-register-card trust-card-spectacle trust-fit-viewport w-full min-w-0 max-w-full p-[clamp(1rem,3.2vw,1.5rem)] sm:p-5 md:p-6"
+        title={t("Create account")}
+        titleClassName="lg:hidden [&_p]:mx-auto [&_p]:max-w-[32ch] [&_p]:text-balance"
+      >
+        <Button type="button" busy className="min-h-11 sm:max-w-none">
+          {t("Create account")}
+        </Button>
+      </BankCard>
+    );
   }
 
   return (
@@ -225,8 +245,8 @@ export function ApplyForm() {
             {t(errors._form)}
           </AlertBanner>
         ) : null}
-        <Button type="submit" busy={busy} className="min-h-11 sm:max-w-none">
-          {t("Create account")}
+        <Button type="submit" busy={busy} className="min-h-11 sm:max-w-none" aria-live="polite">
+          {busy ? t("Creating account") : t("Create account")}
         </Button>
       </form>
       <div className="relative my-4">
