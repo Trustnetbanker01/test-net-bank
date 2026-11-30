@@ -11,10 +11,7 @@ export function expectDeskSync() {
 }
 
 export function whenDeskReady() {
-  return Promise.race([
-    ready,
-    new Promise<void>((resolve) => setTimeout(resolve, 12_000)),
-  ]);
+  return ready;
 }
 
 /** Unblocks login when account data was loaded directly from the API. */

@@ -750,6 +750,21 @@ function actingAdmin(state: BankState, actorId: string) {
   return actor;
 }
 
+/** Member closes their own desk profile (sign-out required afterward). */
+export function closeOwnAccount(userId: string): string | null {
+  const state = loadBank();
+  const user = state.users.find((row) => row.id === userId);
+  if (!user) return "Account not found.";
+  if (user.role === "admin") return "Contact support to close an admin account.";
+  saveBank({
+    ...state,
+    users: state.users.map((row) =>
+      row.id === userId ? { ...row, status: "inactive" as const } : row,
+    ),
+  });
+  return null;
+}
+
 export function setAccountStatus(actorId: string, userId: string, status: "active" | "inactive") {
   const state = loadBank();
   if (!actingAdmin(state, actorId)) return "Only an admin can change an account.";
