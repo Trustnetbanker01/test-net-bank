@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       const actor = users.find((item) => item.email.toLowerCase() === email.toLowerCase());
       return { file: null, value: actor?.role === "admin" };
     });
-    if (!allowed.value) {
+    if (!allowed) {
       return NextResponse.json({ error: "forbidden" }, { status: 403 });
     }
     to = requestedTo;
