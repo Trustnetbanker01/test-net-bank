@@ -537,6 +537,15 @@ a.rounded-full,
   max-width: min(calc(100vw - 1.25rem), 22rem);
 }
 
+@media (max-width: 360px) {
+  .theme-floating-cluster {
+    gap: 0.2rem;
+    max-width: calc(100vw - 0.75rem);
+    transform: scale(0.92);
+    transform-origin: top right;
+  }
+}
+
 .trust-mobile-toolbar {
   display: flex;
   align-items: center;
@@ -3884,6 +3893,19 @@ video {
   box-sizing: border-box;
 }
 
+@media (max-width: 639px) {
+  .trust-btn,
+  .btn {
+    max-width: 100%;
+  }
+
+  .trust-page-title,
+  .trust-display,
+  .trust-section-title {
+    overflow-wrap: anywhere;
+  }
+}
+
 .trust-stack {
   display: flex;
   flex-direction: column;
@@ -4229,8 +4251,6 @@ video {
   align-items: center;
   justify-content: center;
   border-radius: var(--trust-radius-card, 8px);
-  background: var(--trust-chrome);
-  border: 1px solid var(--trust-border);
 }
 
 /* Register — responsive long form */

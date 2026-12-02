@@ -25,7 +25,7 @@ export function ForgotForm() {
 
   return (
     <BankCard
-      className="trust-card-spectacle trust-fit-viewport w-full min-w-0 max-w-full"
+      className="trust-auth-card trust-fit-viewport w-full min-w-0 max-w-full"
       title={t("Forgot password")}
       subtitle={t("Secure password recovery")}
     >

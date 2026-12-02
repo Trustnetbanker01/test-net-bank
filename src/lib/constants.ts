@@ -32,6 +32,5 @@ export function greetingForHour(hour: number) {
   return "Good Evening";
 }
 
-export const WHATSAPP_SUPPORT = "https://wa.me/2348052596604";
 /** Public site / help-desk contact (mailto links, support page). */
 export const SUPPORT_EMAIL = "Trustnetbanker01@gmail.com";

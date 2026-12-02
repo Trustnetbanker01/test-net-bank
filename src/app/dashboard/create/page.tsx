@@ -422,7 +422,7 @@ export default function CreateAccountPage() {
               </dd>
             </div>
           </dl>
-          <label className="field">
+          <label className="field field-pin">
             <span>{t("PIN")}</span>
             <input
               inputMode="numeric"
@@ -434,7 +434,7 @@ export default function CreateAccountPage() {
             />
             {note("pin")}
           </label>
-          <label className="field">
+          <label className="field field-pin">
             <span>{t("Confirm PIN")}</span>
             <input
               inputMode="numeric"

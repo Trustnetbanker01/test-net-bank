@@ -118,32 +118,33 @@ function HeroScene({ w, h }: { w: number; h: number }) {
 }
 
 function AuthScene({ w, h }: { w: number; h: number }) {
+  const cx = w / 2;
+  const cy = h * 0.42;
   return (
     <>
-      <rect width={w} height={h} rx="20" fill="var(--trust-chrome-muted)" opacity="0.6" />
-      <circle className="trust-illus-pulse-ring" cx={w / 2} cy={h * 0.42} r="72" fill="none" stroke="var(--trust-primary)" strokeWidth="2" opacity="0.25" />
-      <circle className="trust-illus-orb trust-illus-orb--a" cx={w * 0.2} cy={h * 0.25} r="32" fill="var(--trust-primary)" opacity="0.1" />
-      <g transform={`translate(${w / 2 - 56}, ${h * 0.28})`}>
-        <path
-          d="M56 8 L104 28 V56 C104 76 82 92 56 100 C30 92 8 76 8 56 V28 Z"
-          fill="var(--trust-primary)"
-          opacity="0.15"
-          stroke="var(--trust-primary)"
-          strokeWidth="2"
-        />
-        <path
-          d="M38 52 L50 64 L76 36"
-          fill="none"
-          stroke="var(--trust-primary)"
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <rect x="40" y="108" width="32" height="40" rx="8" fill="var(--trust-navy)" opacity="0.85" />
-        <circle cx="56" cy="128" r="10" fill="var(--trust-chrome)" />
-        <rect x="48" y="136" width="16" height="20" rx="4" fill="var(--trust-chrome)" opacity="0.5" />
+      <rect width={w} height={h} rx="20" fill="var(--trust-navy)" />
+      <circle cx={cx} cy={cy} r="78" fill="var(--trust-primary)" opacity="0.16" />
+      <g transform={`translate(${cx - 32}, ${cy - 32})`}>
+        <rect width="64" height="64" rx="16" fill="var(--trust-primary)" />
+        <g fill="none" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M16 24 L32 14 L48 24" />
+          <path d="M14 24h36" />
+          <path d="M22 44V26 M32 44V20 M42 44V26" />
+          <path d="M13 44h38" />
+          <path d="M11 48h42" />
+        </g>
       </g>
-      <rect className="trust-illus-dash-line" x={w * 0.15} y={h * 0.78} width={w * 0.7} height="2" rx="1" fill="var(--trust-primary)" opacity="0.35" />
+      <text
+        x={cx}
+        y={h * 0.78}
+        textAnchor="middle"
+        fill="#ffffff"
+        fontSize="22"
+        fontWeight="700"
+        letterSpacing="-0.5"
+      >
+        TrustNet Bank
+      </text>
     </>
   );
 }

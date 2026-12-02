@@ -228,7 +228,7 @@ export default function CardsPage() {
             <input value={holder} onChange={(event) => setHolder(event.target.value)} />
           </label>
           <div className="split grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="field">
+            <label className="field field-pin">
               <span>{t("Last 4")}</span>
               <input
                 inputMode="numeric"
@@ -260,7 +260,7 @@ export default function CardsPage() {
               </button>
             ))}
           </div>
-          <label className="choice-line flex items-center gap-2">
+          <label className="choice-line">
             <input
               type="checkbox"
               checked={primary || (!editId && cards.length === 0)}
@@ -269,7 +269,7 @@ export default function CardsPage() {
             <span>{t("Primary")}</span>
           </label>
           {!editId ? (
-            <label className="field">
+            <label className="field field-pin">
               <span>{t("PIN")}</span>
               <input
                 type="password"

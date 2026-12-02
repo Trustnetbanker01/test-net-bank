@@ -6,10 +6,10 @@ Next.js banking desk (same stack as **Blackworld**): Firebase Auth + Firestore `
 
 Create this user in **Firebase Console → Authentication** (Email/Password) if it does not exist yet:
 
-| Field | Value |
-|--------|--------|
-| **Email** | `Trustnetbanker01@gmail.com` |
-| **Password** | `TrustNet-Admin-2026!` |
+| Field        | Value                        |
+| ------------ | ---------------------------- |
+| **Email**    | `Trustnetbanker01@gmail.com` |
+| **Password** | `TrustNet-Admin-2026!`       |
 
 Sign in at `/login` (credentials are not shown on the public site). The desk assigns **administrator** to this email when no other admin exists. **Change the password** under **Settings** after the first login.
 
@@ -47,10 +47,10 @@ Check: `GET /api/health/firebase` → `productionReady: true` when the web confi
 
 Sign-in, deposit, and withdrawal alerts use [Resend](https://resend.com) when configured:
 
-| Variable | Purpose |
-|----------|---------|
-| `RESEND_API_KEY` | API key from Resend |
-| `RESEND_FROM` | Sender, e.g. `TrustNet Bank <notify@yourdomain.com>` |
+| Variable         | Purpose                                              |
+| ---------------- | ---------------------------------------------------- |
+| `RESEND_API_KEY` | API key from Resend                                  |
+| `RESEND_FROM`    | Sender, e.g. `TrustNet Bank <notify@yourdomain.com>` |
 
 Without these, the app runs normally and skips outbound mail.
 

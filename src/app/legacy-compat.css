@@ -29,14 +29,14 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 }
 
-.app-pad input,
+.app-pad input:not([type="checkbox"]):not([type="radio"]),
 .app-pad select,
 .app-pad textarea,
-.confirm-dialog input,
+.confirm-dialog input:not([type="checkbox"]):not([type="radio"]),
 .confirm-dialog select,
-.balance-dialog input,
+.balance-dialog input:not([type="checkbox"]):not([type="radio"]),
 .balance-dialog select,
-.otp-dialog input {
+.otp-dialog input:not([type="checkbox"]):not([type="radio"]) {
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -49,6 +49,44 @@
   font-size: 0.875rem;
 }
 
+.app-pad input[type="checkbox"],
+.app-pad input[type="radio"],
+.confirm-dialog input[type="checkbox"],
+.balance-dialog input[type="checkbox"] {
+  width: 1.05rem;
+  height: 1.05rem;
+  min-width: 1.05rem;
+  min-height: 1.05rem;
+  max-width: 1.05rem;
+  margin: 0;
+  padding: 0;
+  flex: none;
+  accent-color: var(--trust-primary);
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.choice-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 4px;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: var(--foreground);
+}
+
+.field-pin {
+  max-width: min(11rem, 100%);
+}
+
+.field-pin input {
+  min-height: 2.5rem;
+  letter-spacing: 0.18em;
+}
+
 .app-pad textarea,
 .confirm-dialog textarea,
 .balance-dialog textarea {
@@ -56,11 +94,11 @@
   padding: 12px;
 }
 
-.app-pad input:focus,
+.app-pad input:not([type="checkbox"]):not([type="radio"]):focus,
 .app-pad select:focus,
 .app-pad textarea:focus,
-.confirm-dialog input:focus,
-.balance-dialog input:focus {
+.confirm-dialog input:not([type="checkbox"]):not([type="radio"]):focus,
+.balance-dialog input:not([type="checkbox"]):not([type="radio"]):focus {
   border-color: var(--trust-primary);
   outline: none;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--trust-primary) 22%, transparent);

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { BankCard } from "@/components/ui/BankCard";
@@ -14,7 +14,7 @@ import { authErrorMessage, useSession } from "@/components/session";
 import { useI18n } from "@/i18n/provider";
 import { applySchema } from "@/lib/account-schema";
 import { validateForm } from "@/lib/validation";
-import { addUser, linkReferral, loadBank, REFERRAL_CODE, userByEmail } from "@/lib/bank";
+import { addUser, loadBank, userByEmail } from "@/lib/bank";
 import { whenDeskReady } from "@/lib/desk-sync";
 import { firebaseAuth } from "@/lib/firebase";
 
@@ -31,20 +31,13 @@ const empty = {
 
 export function ApplyForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { session, signUp, signOut } = useSession();
   const { t } = useI18n();
   const [form, setForm] = useState(empty);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const [referral, setReferral] = useState("");
   /** True while this form is creating an account (skip generic session redirect). */
   const signupActive = useRef(false);
-
-  useEffect(() => {
-    const code = searchParams.get("ref")?.trim().toUpperCase() ?? "";
-    if (REFERRAL_CODE.test(code)) setReferral(code);
-  }, [searchParams]);
 
   useEffect(() => {
     if (!session || busy || signupActive.current) return;
@@ -108,7 +101,6 @@ export function ApplyForm() {
           setBusy(false);
           return;
         }
-        if (referral) linkReferral(referral, name, email);
         router.push("/dashboard/settings?setup=currency");
         /* Keep busy + form visible until navigation unmounts */
       } catch (reason: unknown) {
@@ -122,7 +114,7 @@ export function ApplyForm() {
   if (session && !signupActive.current) {
     return (
       <BankCard
-        className="auth-register-card trust-card-spectacle trust-fit-viewport w-full min-w-0 max-w-full p-[clamp(1rem,3.2vw,1.5rem)] sm:p-5 md:p-6"
+        className="auth-register-card trust-auth-card trust-fit-viewport w-full min-w-0 max-w-full p-[clamp(1rem,3.2vw,1.5rem)] sm:p-5 md:p-6"
         title={t("Create account")}
         titleClassName="lg:hidden [&_p]:mx-auto [&_p]:max-w-[32ch] [&_p]:text-balance"
       >
@@ -135,22 +127,11 @@ export function ApplyForm() {
 
   return (
     <BankCard
-      className="auth-register-card trust-card-spectacle trust-fit-viewport w-full min-w-0 max-w-full p-[clamp(1rem,3.2vw,1.5rem)] sm:p-5 md:p-6"
+      className="auth-register-card trust-auth-card trust-fit-viewport w-full min-w-0 max-w-full p-[clamp(1rem,3.2vw,1.5rem)] sm:p-5 md:p-6"
       title={t("Create account")}
       subtitle={t("Secure registration · currency set in settings after sign-in")}
       titleClassName="lg:hidden [&_p]:mx-auto [&_p]:max-w-[32ch] [&_p]:text-balance"
     >
-      {referral ? (
-        <AlertBanner variant="success">{t("Referred with {code}.", { code: referral })}</AlertBanner>
-      ) : null}
-      <Field
-        label="Support or referral code (optional)"
-        name="referralCode"
-        value={referral}
-        onChange={(e) => setReferral(e.target.value.trim().toUpperCase())}
-        autoComplete="off"
-        rawLabel
-      />
       <form onSubmit={finish} className="auth-register-fields min-w-0 space-y-0">
         <div className="grid min-w-0 grid-cols-1 gap-0 min-[420px]:grid-cols-2 min-[420px]:gap-x-3">
           <Field

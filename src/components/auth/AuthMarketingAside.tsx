@@ -1,8 +1,5 @@
 "use client";
 
-import { BankLogo } from "@/components/BankLogo";
-import { AuthBrandHeader } from "@/components/auth/AuthBrandHeader";
-import { TrustIllustration } from "@/components/illustrations/TrustIllustration";
 import { Globe2, LockKeyhole, ShieldCheck } from "lucide-react";
 import { useI18n } from "@/i18n/provider";
 import { cn } from "@/lib/cn";
@@ -52,21 +49,16 @@ export function AuthMarketingAside({
   const { title, lead, bullets } = COPY[variant];
 
   return (
-    <section className={cn("auth-aside mx-auto w-full max-w-md xl:max-w-lg", className)}>
-      <TrustIllustration variant="auth" className="mb-8 w-full max-w-sm motion-safe:animate-trust-float-orb" />
-      <AuthBrandHeader className="mb-8 hidden lg:flex" />
-      <div className="lg:hidden">
-        <BankLogo size="lg" />
-      </div>
-      <h1 className="trust-display mt-8 text-balance motion-safe:animate-trust-fade-in">{t(title)}</h1>
-      <p className="mt-3 text-sm leading-relaxed text-trust-muted motion-safe:animate-trust-fade-in">{t(lead)}</p>
-      <ul className="auth-aside__list trust-stagger-spectacle mt-8 space-y-4">
+    <section className={cn("auth-aside", className)}>
+      <h1 className="auth-aside__title">{t(title)}</h1>
+      <p className="auth-aside__lead">{t(lead)}</p>
+      <ul className="auth-aside__list">
         {bullets.map((item) => (
-          <li key={item.key} className="flex gap-3">
+          <li key={item.key}>
             <span className="auth-aside__bullet-icon" aria-hidden>
               <BulletIcon index={item.key} />
             </span>
-            <span className="text-sm leading-snug text-foreground/90">{t(item.text)}</span>
+            <span>{t(item.text)}</span>
           </li>
         ))}
       </ul>
@@ -81,5 +73,5 @@ function BulletIcon({ index }: { index: string }) {
       : index.endsWith("-2")
         ? Globe2
         : ShieldCheck;
-  return <Icon className="h-4 w-4 text-trust-primary" strokeWidth={2} />;
+  return <Icon className="h-4 w-4" strokeWidth={2} />;
 }

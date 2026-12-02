@@ -6,7 +6,6 @@ import { openLiveChat } from "@/components/live-chat";
 import { useSession } from "@/components/session";
 import { useI18n } from "@/i18n/provider";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import { WHATSAPP_SUPPORT } from "@/lib/constants";
 
 const QUESTIONS = [
   {
@@ -15,11 +14,11 @@ const QUESTIONS = [
   },
   {
     q: "How do I reach a person?",
-    a: "WhatsApp is fastest, or email support. Signed-in customers can open the support desk from the dashboard.",
+    a: "Live chat is fastest, or email support. Signed-in customers can open the support desk from the dashboard.",
   },
   {
     q: "How soon will you reply?",
-    a: "WhatsApp and web chat are monitored through the day. Email replies typically go out within one business day.",
+    a: "Live chat is monitored through the day. Email replies typically go out within one business day.",
   },
   {
     q: "How do I send or exchange money?",
@@ -59,15 +58,6 @@ export function SupportCenter({ desk = false }: { desk?: boolean }) {
                 {t("Start a chat")}
               </button>
               <span className="muted">{t("Opens tawk.to on this page.")}</span>
-            </dd>
-          </div>
-          <div>
-            <dt>{t("WhatsApp")}</dt>
-            <dd>
-              <a href={WHATSAPP_SUPPORT} target="_blank" rel="noreferrer" className="text-button">
-                {t("Chat on WhatsApp")}
-              </a>
-              <span className="muted">{t("Fastest way to reach support.")}</span>
             </dd>
           </div>
           <div>

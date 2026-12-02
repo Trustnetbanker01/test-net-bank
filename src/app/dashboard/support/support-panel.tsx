@@ -7,13 +7,12 @@ import {
   KeyRound,
   Mail,
   MessageCircle,
-  Phone,
   Settings,
   Shield,
 } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { openLiveChat } from "@/components/live-chat";
-import { WHATSAPP_SUPPORT, SUPPORT_EMAIL } from "@/lib/constants";
+import { SUPPORT_EMAIL } from "@/lib/constants";
 import { useI18n } from "@/i18n/provider";
 
 const FAQ = [
@@ -27,7 +26,7 @@ const FAQ = [
   },
   {
     q: "A transfer is still pending",
-    a: "Transfers above limits may await admin approval. Check History for status or contact us on WhatsApp with your transfer ID.",
+    a: "Transfers above limits may await admin approval. Check History for status or contact support with your transfer ID.",
   },
   {
     q: "I forgot my password or need to verify email",
@@ -35,7 +34,7 @@ const FAQ = [
   },
 ] as const;
 
-/** Dashboard support — matches trust-net-bank layout (WhatsApp-first help desk). */
+/** Dashboard support — live chat and email help desk. */
 export function SupportPanel() {
   const { t } = useI18n();
 
@@ -58,10 +57,6 @@ export function SupportPanel() {
             <MessageCircle className="h-4 w-4" aria-hidden />
             {t("Start a chat")}
           </Button>
-          <ButtonLink href={WHATSAPP_SUPPORT} className="!mt-0 sm:w-auto" variant="secondary">
-            <MessageCircle className="h-4 w-4" aria-hidden />
-            {t("Chat on WhatsApp")}
-          </ButtonLink>
           <ButtonLink
             href={`mailto:${SUPPORT_EMAIL}`}
             variant="secondary"
@@ -74,13 +69,6 @@ export function SupportPanel() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <ContactTile
-          icon={Phone}
-          title={t("WhatsApp")}
-          detail="+234 805 259 6604"
-          href={WHATSAPP_SUPPORT}
-          external
-        />
         <ContactTile
           icon={Mail}
           title={t("Email")}

@@ -13,7 +13,6 @@ import { useI18n } from "@/i18n/provider";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { useSession } from "@/components/session";
 import { openLiveChat } from "@/components/live-chat";
-import { WHATSAPP_SUPPORT } from "@/lib/constants";
 import { releaseFirebasePush } from "@/lib/firebase-push";
 import type { AlertPrefs } from "@/lib/alert-prefs";
 import { alertsOf, closeOwnAccount, patchUser, type BankUser } from "@/lib/bank";
@@ -306,14 +305,6 @@ export function SettingsForm({ user }: { user: BankUser }) {
           <Link href="/dashboard/support" className="trust-settings-support-link">
             {t("Open support center")}
           </Link>
-          <a
-            href={WHATSAPP_SUPPORT}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="trust-settings-support-link"
-          >
-            {t("WhatsApp")}
-          </a>
         </nav>
       </section>
     </div>

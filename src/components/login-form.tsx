@@ -20,7 +20,6 @@ import { checkSealedCode, checkSealedPin } from "@/lib/vault-client";
 import { verifyTotp } from "@/lib/totp";
 import { defaultPathForBankRole } from "@/lib/admin-routes";
 import { validateForm, forgotPasswordSchema, loginEmailSchema } from "@/lib/validation";
-import { AuthBrandHeader } from "@/components/auth/AuthBrandHeader";
 import { notifyDeskEvent } from "@/lib/notify-event";
 
 function GoogleMark() {
@@ -150,13 +149,10 @@ export function LoginForm() {
   if (session && !busy && !checks) return null;
 
   return (
-  <div className="space-y-5 motion-safe:animate-trust-fade-in">
-    <AuthBrandHeader className="lg:hidden" />
     <BankCard
-      className="trust-card-spectacle trust-fit-viewport w-full min-w-0 max-w-full"
+      className="trust-auth-card trust-fit-viewport w-full min-w-0 max-w-full"
       title={t("Sign in")}
       subtitle={t("Encrypted access to your TrustNet account")}
-      titleClassName="lg:hidden"
     >
         <form
           className="space-y-1"
@@ -309,6 +305,5 @@ export function LoginForm() {
           </Link>
         </p>
     </BankCard>
-  </div>
   );
 }
