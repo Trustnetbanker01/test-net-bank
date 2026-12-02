@@ -17,3 +17,4 @@ certs/.trusted-ca
 next-env.d.ts
 
 *.tsbuildinfo
+.vercel
