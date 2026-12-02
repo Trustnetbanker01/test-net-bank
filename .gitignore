@@ -11,6 +11,7 @@ data/inbox.json
 .next
 out
 certs/*.pem
+certs/.trusted-ca
 .DS_Store
 *.log
 next-env.d.ts

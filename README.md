@@ -21,7 +21,17 @@ pnpm run desk:sync-firestore
 
 ## Local HTTPS
 
-`pnpm dev` serves **https://localhost:3000** with a local TLS certificate in `certs/` (created automatically, not committed). The first browser visit may warn that the certificate is self-signed — continue to localhost (Advanced → Proceed). Production on Vercel uses a public certificate.
+`pnpm dev` serves **https://localhost:3000**. Certificates live in `certs/` (not committed).
+
+This machine uses **mkcert** so Chrome trusts localhost. After the first `pnpm dev`, **quit Chrome completely** (all windows) and open **https://localhost:3000** again. Production on Vercel uses a public certificate.
+
+If Chrome still warns, install the local CA once:
+
+```bash
+brew install mkcert nss
+mkcert -install
+pnpm dev
+```
 
 To run HTTP instead: `pnpm run dev:http` and open **http://localhost:3000**.
 
