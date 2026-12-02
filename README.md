@@ -19,6 +19,12 @@ Seed the Firestore desk (includes this admin profile):
 pnpm run desk:sync-firestore
 ```
 
+## Local HTTPS
+
+`pnpm dev` serves **https://localhost:3000** with a local TLS certificate in `certs/` (created automatically, not committed). The first browser visit may warn that the certificate is self-signed — continue to localhost (Advanced → Proceed). Production on Vercel uses a public certificate.
+
+To run HTTP instead: `pnpm run dev:http` and open **http://localhost:3000**.
+
 ## Firebase setup
 
 1. **Web** — defaults in `src/lib/firebase-public.ts`, or override with `NEXT_PUBLIC_FIREBASE_*` in `.env.local`.

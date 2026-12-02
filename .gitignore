@@ -10,6 +10,7 @@ data/desk.json
 data/inbox.json
 .next
 out
+certs/*.pem
 .DS_Store
 *.log
 next-env.d.ts

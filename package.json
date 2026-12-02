@@ -4,7 +4,8 @@
   "private": true,
   "author": "Trustnetbanker01@gmail.com",
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/ensure-local-certs.mjs && next dev --experimental-https --experimental-https-key ./certs/localhost-key.pem --experimental-https-cert ./certs/localhost-cert.pem",
+    "dev:http": "next dev",
     "build": "next build",
     "start": "next start",
     "i18n:regen": "tsx --tsconfig tsconfig.json scripts/regen-i18n.ts",
