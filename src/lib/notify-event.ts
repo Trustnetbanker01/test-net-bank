@@ -1,10 +1,13 @@
 import { firebaseBearer } from "@/lib/vault-client";
+import type { MailKind } from "@/lib/transactional-email";
 
 export async function notifyDeskEvent(input: {
-  type: "sign-in" | "deposit" | "withdraw";
+  type: MailKind;
   name?: string;
   amount?: string;
   currency?: string;
+  detail?: string;
+  to?: string;
 }) {
   const token = await firebaseBearer().catch(() => null);
   if (!token) return;

@@ -101,10 +101,10 @@ export type DeskPull =
   | { status: "missing" }
   | { status: "offline" };
 
-async function readDeskResponse(token: string | null): Promise<DeskPull> {
+async function readDeskResponse(token: string | null, fresh = false): Promise<DeskPull> {
   if (!token) return { status: "offline" };
   const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
-  const known = currentRevision();
+  const known = fresh ? null : currentRevision();
   const path = known == null ? "/api/desk" : `/api/desk?revision=${known}`;
   const response = await fetch(path, { headers, cache: "no-store" }).catch(() => null);
   if (!response) return { status: "offline" };
@@ -132,19 +132,19 @@ async function readBrowserDesk(token: string): Promise<DeskPull> {
   return { status: "updated", revision: desk.revision, state: desk.state };
 }
 
-async function readDesk(token: string | null): Promise<DeskPull> {
-  const remote = await readDeskResponse(token);
+async function readDesk(token: string | null, fresh = false): Promise<DeskPull> {
+  const remote = await readDeskResponse(token, fresh);
   if (remote.status === "updated" || remote.status === "current" || !token) return remote;
   const direct = await readBrowserDesk(token);
   if (direct.status === "updated") return direct;
   return remote.status === "missing" ? remote : direct.status === "missing" ? direct : remote;
 }
 
-export async function pullDesk(bearer?: string): Promise<DeskPull> {
-  if (bearer !== undefined) return readDesk(bearer || null);
-  const first = await readDesk(await firebaseBearer());
+export async function pullDesk(bearer?: string, fresh = false): Promise<DeskPull> {
+  if (bearer !== undefined) return readDesk(bearer || null, fresh);
+  const first = await readDesk(await firebaseBearer(), fresh);
   if (first.status !== "offline") return first;
-  return readDesk(await firebaseBearer(true).catch(() => null));
+  return readDesk(await firebaseBearer(true).catch(() => null), fresh);
 }
 
 async function check(body: Record<string, unknown>) {

@@ -5,8 +5,11 @@ import { useSession } from "@/components/session";
 import { useI18n } from "@/i18n/provider";
 import {
   alertsOf,
+  displayNoteBody,
+  displayTxTitle,
   loadBank,
   noteIsQuiet,
+  noteMoveDirection,
   notesFor,
   subscribeBank,
   userByEmail,
@@ -71,8 +74,9 @@ export function PushBridge() {
       const toasted: string[] = [];
       for (const note of fresh) {
         if (alerts && !noteAllowsPush(note, alerts)) continue;
-        const title = translate(note.title);
-        const body = translate(note.body);
+        const direction = noteMoveDirection(note, state.txs);
+        const title = translate(displayTxTitle(note.title, direction));
+        const body = translate(displayNoteBody(note.body, direction));
         const href = noteOpenHref(state, note, {
           id: user.id,
           role: user.role,

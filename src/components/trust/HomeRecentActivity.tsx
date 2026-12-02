@@ -9,7 +9,7 @@ import { ReceiptDialog } from "@/components/receipt-dialog";
 import { toast } from "@/components/toast";
 import { useAccount } from "@/components/use-account";
 import { useI18n } from "@/i18n/provider";
-import { when, type BankTx } from "@/lib/bank";
+import { displayTxDetail, displayTxTitle, when, type BankTx } from "@/lib/bank";
 import { useFormatLedgerMoney } from "@/hooks/useDisplayMoney";
 
 export function HomeRecentActivity() {
@@ -52,13 +52,13 @@ export function HomeRecentActivity() {
                   </span>
                   <div>
                     <strong>
-                      {t(tx.title)}
+                      {t(displayTxTitle(tx.title, tx.direction))}
                       {tx.status === "pending" ? (
                         <span className="tx-pending-tag">{t("Pending")}</span>
                       ) : null}
                     </strong>
                     <span className="muted">
-                      {tx.detail ? `${t(tx.detail)} · ` : ""}
+                      {tx.detail ? `${t(displayTxDetail(tx.detail, tx.direction))} · ` : ""}
                       {when(tx.at, locale)}
                     </span>
                   </div>

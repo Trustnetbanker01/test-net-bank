@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Glyph } from "@/components/glyph";
 import { useSession } from "@/components/session";
 import { useI18n } from "@/i18n/provider";
-import { loadBank, markNote, noteIsQuiet, notesFor, subscribeBank, userByEmail, type BankNote } from "@/lib/bank";
+import { displayNoteBody, displayTxTitle, loadBank, markNote, noteIsQuiet, noteMoveDirection, notesFor, subscribeBank, userByEmail, type BankNote } from "@/lib/bank";
 import { alertedNotes, markNotesAlerted } from "@/lib/notice-toast-seen";
 import { noteOpenHref } from "@/lib/receipt";
 import { stateNeedsOpen } from "@/lib/vault-client";
@@ -116,20 +116,24 @@ export function Inbox() {
       </Link>
       {live.length > 0 ? (
         <div className="inbox-live" aria-live="polite">
-          {live.map((note) => (
+          {live.map((note) => {
+            const desk = loadBank();
+            const direction = noteMoveDirection(note, desk.txs);
+            return (
             <article key={note.id}>
               <Link
-                href={noteOpenHref(loadBank(), note, viewerForInbox(session?.email))}
+                href={noteOpenHref(desk, note, viewerForInbox(session?.email))}
                 onClick={() => openNote(note.id)}
               >
-                <strong>{t(note.title)}</strong>
-                <span>{t(note.body)}</span>
+                <strong>{t(displayTxTitle(note.title, direction))}</strong>
+                <span>{t(displayNoteBody(note.body, direction))}</span>
               </Link>
               <button type="button" className="text-button" onClick={() => dismiss(note.id)}>
                 {t("Close")}
               </button>
             </article>
-          ))}
+            );
+          })}
         </div>
       ) : null}
     </div>

@@ -52,18 +52,15 @@ function tmpPath(name: string) {
   return path.join(/*turbopackIgnore: true*/ "/tmp", "blackworld-i18n-cache", name);
 }
 
-/** Prefer shipped packs, then runtime cache. Shipped partial packs fill gaps with English. */
+/** Prefer shipped packs, then runtime cache. Partial packs are returned as-is so missing keys can be translated. */
 async function readPack(name: string, keys: string[]) {
   const shipped = await readJson(shippedPath(name));
-  if (shipped && typeof shipped === "object") {
+  if (shipped && typeof shipped === "object" && Object.keys(shipped).length > 0) {
     if (keys.every((key) => typeof shipped[key] === "string")) return shipped;
-    // Live hosts often cannot reach Google/Edge; a partial pack is better than a 503.
-    if (Object.keys(shipped).length > 0) {
-      return fillMissing(shipped, keys);
-    }
+    return shipped;
   }
   const cached = await readJson(cachePath(name));
-  if (cached && typeof cached === "object" && keys.every((key) => typeof cached[key] === "string")) {
+  if (cached && typeof cached === "object" && Object.keys(cached).length > 0) {
     return cached;
   }
   return null;
@@ -215,28 +212,40 @@ async function probe(locale: string) {
 
 async function translateLocale(locale: string) {
   const cached = await readCache(locale);
-  if (cached) return cached;
+  const missing = sourceKeys.filter((key) => typeof cached?.[key] !== "string");
+  if (cached && missing.length === 0) return cached;
   const spec = (engineCodes as Record<string, { engine: Engine; code: string }>)[locale];
   const engine: Engine = spec?.engine ?? "google";
   const code = spec?.code ?? googleCode(locale);
-  if (!spec && !(await probe(locale))) throw new UnsupportedLanguage(locale);
-  const shielded = sourceKeys.map(shield);
-  const translated = await translateAll(
-    engine,
-    code,
-    locale,
-    shielded.map((item) => item.safe),
-  );
-  const table: Record<string, string> = {};
-  sourceKeys.forEach((key, index) => {
+  if (!spec && !(await probe(locale))) {
+    if (cached) return fillMissing(cached, sourceKeys) ?? cached;
+    throw new UnsupportedLanguage(locale);
+  }
+  const toTranslate = missing.length ? missing : sourceKeys;
+  const shielded = toTranslate.map(shield);
+  let translated: string[] = toTranslate;
+  try {
+    translated = await translateAll(
+      engine,
+      code,
+      locale,
+      shielded.map((item) => item.safe),
+    );
+  } catch {
+    if (cached) return fillMissing(cached, sourceKeys) ?? cached;
+    throw new Error("translate");
+  }
+  const table: Record<string, string> = { ...(cached ?? {}) };
+  toTranslate.forEach((key, index) => {
     try {
       table[key] = restore(translated[index] ?? key, shielded[index].tokens);
     } catch {
       table[key] = key;
     }
   });
-  await writeCache(locale, table);
-  return table;
+  const complete = fillMissing(table, sourceKeys) ?? table;
+  await writeCache(locale, complete);
+  return complete;
 }
 
 function googleCode(locale: string) {
@@ -254,27 +263,35 @@ export function translateExtras(locale: string) {
   if (running) return running;
   const job = (async () => {
     const cached = await readExtra(locale);
-    if (cached) return cached;
+    const missing = extraKeys.filter((key) => typeof cached?.[key] !== "string");
+    if (cached && missing.length === 0) return fillMissing(cached, extraKeys) ?? cached;
     const spec = (engineCodes as Record<string, { engine: Engine; code: string }>)[locale];
     const engine: Engine = spec?.engine ?? "google";
     const code = spec?.code ?? googleCode(locale);
-    const shielded = extraKeys.map(shield);
-    const translated = await translateAll(
-      engine,
-      code,
-      locale,
-      shielded.map((item) => item.safe),
-    );
-    const table: Record<string, string> = {};
-    extraKeys.forEach((key, index) => {
+    const toTranslate = missing.length ? missing : extraKeys;
+    const shielded = toTranslate.map(shield);
+    let translated: string[] = toTranslate;
+    try {
+      translated = await translateAll(
+        engine,
+        code,
+        locale,
+        shielded.map((item) => item.safe),
+      );
+    } catch {
+      translated = toTranslate;
+    }
+    const table: Record<string, string> = { ...(cached ?? {}) };
+    toTranslate.forEach((key, index) => {
       try {
         table[key] = restore(translated[index] ?? key, shielded[index].tokens);
       } catch {
         table[key] = key;
       }
     });
-    await writePack(`extra-${locale}.json`, table);
-    return table;
+    const complete = fillMissing(table, extraKeys) ?? table;
+    await writePack(`extra-${locale}.json`, complete);
+    return complete;
   })().finally(() => {
     extraPending.delete(locale);
   });

@@ -80,7 +80,7 @@ export const NAV_SECTIONS: NavSection[] = [
   },
   {
     id: "admin",
-    title: "Administration",
+    title: "Staff",
     itemHrefs: ["/dashboard/admin", "/dashboard/team", "/dashboard/create"],
   },
 ];

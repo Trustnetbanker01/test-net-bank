@@ -4,7 +4,8 @@
   "private": true,
   "author": "Trustnetbanker01@gmail.com",
   "scripts": {
-    "dev": "node scripts/ensure-local-certs.mjs && next dev --experimental-https --experimental-https-key ./certs/localhost-key.pem --experimental-https-cert ./certs/localhost-cert.pem",
+    "dev": "next dev --hostname 127.0.0.1",
+    "dev:https": "node scripts/ensure-local-certs.mjs && next dev --experimental-https --experimental-https-key ./certs/localhost-key.pem --experimental-https-cert ./certs/localhost-cert.pem",
     "https:trust": "node scripts/ensure-local-certs.mjs",
     "dev:http": "next dev",
     "build": "next build",

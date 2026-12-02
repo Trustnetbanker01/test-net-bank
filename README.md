@@ -19,21 +19,9 @@ Seed the Firestore desk (includes this admin profile):
 pnpm run desk:sync-firestore
 ```
 
-## Local HTTPS
+## Local development
 
-`pnpm dev` serves **https://localhost:3000**. Certificates live in `certs/` (not committed).
-
-This machine uses **mkcert** so Chrome trusts localhost. After the first `pnpm dev`, **quit Chrome completely** (all windows) and open **https://localhost:3000** again. Production on Vercel uses a public certificate.
-
-If Chrome still warns, install the local CA once:
-
-```bash
-brew install mkcert nss
-mkcert -install
-pnpm dev
-```
-
-To run HTTP instead: `pnpm run dev:http` and open **http://localhost:3000**.
+`pnpm dev` serves **http://127.0.0.1:3000**. Use that address in Cursor’s browser — `https://localhost:3000` is blocked there (untrusted local cert / HTTPS-first). Production on Vercel uses public HTTPS.
 
 ## Firebase setup
 
@@ -61,19 +49,26 @@ Check: `GET /api/health/firebase` → `productionReady: true` when the web confi
 
 ## Transactional email (optional)
 
-Sign-in, deposit, and withdrawal alerts use [Resend](https://resend.com) when configured:
+Custom TrustNet Bank HTML templates go out through [Resend](https://resend.com) when configured. Mail is sent to the member’s account email when an action starts or completes: sign-in, account opened, deposit, transfer/withdrawal, exchange, card, loan request/approval, OTP ready/expired, and admin credit/debit.
+
+Set these on **Vercel** (Project → Settings → Environment Variables) or in `.env.local`:
+
+```
+RESEND_API_KEY
+RESEND_FROM — e.g. TrustNet Bank <notify@yourdomain.com>
+```
 
 | Variable         | Purpose                                              |
 | ---------------- | ---------------------------------------------------- |
 | `RESEND_API_KEY` | API key from Resend                                  |
 | `RESEND_FROM`    | Sender, e.g. `TrustNet Bank <notify@yourdomain.com>` |
 
-Without these, the app runs normally and skips outbound mail.
+Without these, the app runs normally and skips outbound mail. OTP codes are never included in email. Restart `pnpm dev` after changing `.env.local`.
 
 ## Deploy on Vercel
 
 - **Root directory:** this folder (`trust bank`).
-- **Env:** usually none required — bundled Firebase web config is enough.
+- **Env:** Firebase web config is bundled. For outbound mail, add `RESEND_API_KEY` and `RESEND_FROM` in Vercel. Optional: `NEXT_PUBLIC_SITE_URL`.
 - **HTTPS:** the app redirects `http://` → `https://` and sends HSTS + `upgrade-insecure-requests`. Always open **`https://trust-net-bank.vercel.app`** (or your custom domain with a valid TLS certificate in Vercel → Domains).
 - Optional: `NEXT_PUBLIC_SITE_URL=https://your-domain.com` for canonical URLs in metadata.
 - After deploy: add your `*.vercel.app` URL to Firebase **Authorized domains**, and deploy `firestore.rules` if you changed them.

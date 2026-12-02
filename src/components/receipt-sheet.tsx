@@ -8,6 +8,8 @@ import {
   formatOtpCountdown,
   localeTag,
   otpRemainingMs,
+  displayTxDetail,
+  displayTxTitle,
   type BankTx,
 } from "@/lib/bank";
 import { useFormatLedgerMoney } from "@/hooks/useDisplayMoney";
@@ -85,8 +87,8 @@ export function ReceiptSheet({
         </div>
       </header>
       <div className="receipt-rule" aria-hidden="true" />
-      <h2>{t(tx.title)}</h2>
-      {tx.detail ? <p className="receipt-detail">{t(tx.detail)}</p> : null}
+      <h2>{t(displayTxTitle(tx.title, tx.direction))}</h2>
+      {tx.detail ? <p className="receipt-detail">{t(displayTxDetail(tx.detail, tx.direction))}</p> : null}
       <p className={tx.direction === "in" ? "mono receipt-amount tx-in" : "mono receipt-amount"}>
         <CurrencyFlag code={tx.currency} />
         <span>
@@ -147,8 +149,8 @@ export function ReceiptSheet({
               locale,
               labels: {
                 receipt: t("Receipt"),
-                title: t(tx.title),
-                detail: t(tx.detail),
+                title: t(displayTxTitle(tx.title, tx.direction)),
+                detail: t(displayTxDetail(tx.detail, tx.direction)),
                 reference: t("Reference"),
                 date: t("Date"),
                 direction: t("Direction"),

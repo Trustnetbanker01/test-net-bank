@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { LOCALES, localeById, type LocaleId } from "@/i18n/locales";
 import { SSR_I18N_FALLBACK } from "@/i18n/client-fallback";
+import { deskLabels } from "@/i18n/desk-labels";
 import { catalog } from "@/i18n/messages";
 import type { I18nValue } from "@/i18n/provider-types";
 import { writtenLocale } from "@/i18n/written";
@@ -13,7 +14,7 @@ export type { I18nValue } from "@/i18n/provider-types";
 
 const LOCALE_KEY = "trustnet-locale";
 const CURRENCY_KEY = "trustnet-display-currency";
-const PACK = "trustnet-tr-v1:";
+const PACK = "trustnet-tr-v3:";
 
 const I18nContext = createContext<I18nValue | null>(null);
 
@@ -59,37 +60,45 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const bundled = catalog[written];
-    const storageKey = PACK + (bundled ? `x:${written}` : written);
+    const storageKey = PACK + written;
+    const packReady = (parsed: Record<string, string> | null) =>
+      Boolean(
+        parsed &&
+          typeof parsed["Account credited"] === "string" &&
+          typeof parsed["Staff"] === "string" &&
+          Object.keys(parsed).length > 40,
+      );
     const savedPack = localStorage.getItem(storageKey);
     if (savedPack) {
       try {
         const parsed = JSON.parse(savedPack) as Record<string, string>;
-        if (
-          parsed &&
-          typeof parsed === "object" &&
-          Object.keys(parsed).length > 0 &&
-          (!bundled || parsed["These terms"])
-        ) {
+        if (packReady(parsed)) {
           setPack(parsed);
           setTranslating(false);
-          return;
         }
       } catch {
         localStorage.removeItem(storageKey);
       }
     }
-    if (!bundled) setPack(null);
+    if (!bundled && !savedPack) setPack(null);
     setTranslating(true);
     const controller = new AbortController();
-    const path = bundled ? `/api/i18n/extra/${written}` : `/api/i18n/${written}`;
-    fetch(path, { signal: controller.signal, cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        return response.json() as Promise<Record<string, string>>;
-      })
-      .then((data) => {
+    const extraUrl = `/api/i18n/extra/${written}`;
+    const mainUrl = `/api/i18n/${written}`;
+    Promise.all([
+      fetch(extraUrl, { signal: controller.signal, cache: "no-store" }).then((response) =>
+        response.ok ? (response.json() as Promise<Record<string, string>>) : {},
+      ),
+      bundled
+        ? Promise.resolve(bundled)
+        : fetch(mainUrl, { signal: controller.signal, cache: "no-store" }).then((response) =>
+            response.ok ? (response.json() as Promise<Record<string, string>>) : {},
+          ),
+    ])
+      .then(([extra, main]) => {
         if (controller.signal.aborted) return;
-        const entries = data && typeof data === "object" ? Object.keys(data).length : 0;
+        const data = { ...(main ?? {}), ...(extra ?? {}) };
+        const entries = Object.keys(data).length;
         if (!bundled && entries === 0) {
           setPack(null);
           setTranslating(false);
@@ -128,8 +137,9 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   const t = useCallback(
     (text: string, vars?: Record<string, string | number>) => {
-      const bundled = catalog[writtenLocale(locale)];
-      let value = bundled?.[text] ?? pack?.[text] ?? text;
+      const written = writtenLocale(locale);
+      const bundled = catalog[written];
+      let value = bundled?.[text] ?? deskLabels[written]?.[text] ?? pack?.[text] ?? text;
       const currencyVar = vars?.currency != null ? String(vars.currency) : undefined;
       const currencyInLabel =
         currencyVar != null &&

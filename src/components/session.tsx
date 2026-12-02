@@ -16,6 +16,7 @@ import {
 } from "react";
 import { expectDeskSync } from "@/lib/desk-sync";
 import { authReturnSettings, ensureFirebaseAuth, firebaseAuth } from "@/lib/firebase";
+import { notifyDeskEvent } from "@/lib/notify-event";
 
 export type Session = { email: string };
 
@@ -94,6 +95,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         if (!auth) throw new Error("Sign-in is not available right now.");
         expectDeskSync();
         await signInWithEmailAndPassword(auth, email.trim(), password);
+        void notifyDeskEvent({ type: "sign-in", name: email.trim() });
       },
       signUp: async (email: string, password: string) => {
         const auth = await ensureFirebaseAuth();

@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-/** Force HTTPS before any HTML/API is served (custom domains, old http:// bookmarks). */
+/** Production only: force HTTPS. Localhost stays HTTP so Cursor/Chrome can open the app. */
 export function middleware(request: NextRequest) {
+  const host = request.nextUrl.hostname;
+  if (host === "localhost" || host === "127.0.0.1" || host === "[::1]") {
+    return NextResponse.next();
+  }
   const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
   if (proto === "http") {
     const url = request.nextUrl.clone();

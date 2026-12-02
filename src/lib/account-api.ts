@@ -2,6 +2,8 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import {
   alertsOf,
   depositBreakdown,
+  displayTxDetail,
+  displayTxTitle,
   normalizeBank,
   OTP_TTL_MS,
   otpExpired,
@@ -20,7 +22,47 @@ import { withDeskLock } from "@/lib/desk-store";
 import { quotedRateBook } from "@/lib/rate-hub";
 import { quoteConversion, type RateBook } from "@/lib/rates";
 import { deliverEvents } from "@/lib/send-hook";
+import {
+  deliverTransactionalMail,
+  type MailDraft,
+  type MailKind,
+} from "@/lib/transactional-email";
 import { openState, sealState } from "@/lib/vault";
+
+function moneyLabel(amount: number, currency: string) {
+  const digits = moneyDigits(currency) === 0 ? 0 : 2;
+  return { amount: amount.toFixed(digits), currency };
+}
+
+function mailTo(
+  user: Pick<BankUser, "email" | "name">,
+  kind: MailKind,
+  extra?: Omit<MailDraft, "to" | "kind" | "name">,
+): MailDraft {
+  return { to: user.email, name: user.name, kind, ...extra };
+}
+
+function pendingMailKind(kind: NonNullable<BankApproval["kind"]>): MailKind {
+  if (kind === "deposit") return "deposit-pending";
+  if (kind === "card") return "card-pending";
+  if (kind === "exchange") return "exchange-pending";
+  if (kind === "loan") return "loan-pending";
+  return "transfer-pending";
+}
+
+function completeMailKind(kind: NonNullable<BankApproval["kind"]>): MailKind {
+  if (kind === "deposit") return "deposit-complete";
+  if (kind === "card") return "card-issued";
+  if (kind === "exchange") return "exchange-complete";
+  if (kind === "loan") return "loan-complete";
+  return "transfer-complete";
+}
+
+function declinedMailKind(kind: NonNullable<BankApproval["kind"]> | undefined): MailKind {
+  if (kind === "loan") return "loan-declined";
+  if (kind === "deposit") return "transfer-declined";
+  return "transfer-declined";
+}
 
 function money(code: string, value: number) {
   const factor = moneyDigits(code) === 0 ? 1 : 100;
@@ -78,8 +120,8 @@ function publicAccount(user: BankUser, state: BankState) {
     })),
     transactions: txs.map((item) => ({
       id: item.id,
-      title: item.title,
-      detail: item.detail,
+      title: displayTxTitle(item.title, item.direction),
+      detail: displayTxDetail(item.detail, item.direction),
       amount: item.amount,
       currency: item.currency,
       direction: item.direction,
@@ -238,7 +280,7 @@ function queueOtp(
   state: BankState,
   user: BankUser,
   input: {
-    kind: "transfer" | "deposit" | "card" | "exchange";
+    kind: "transfer" | "deposit" | "card" | "exchange" | "loan";
     holder: string;
     bank: string;
     routing: string;
@@ -311,7 +353,9 @@ function queueOtp(
         ? "Card waiting"
         : input.kind === "exchange"
           ? "Exchange waiting"
-          : "OTP waiting";
+          : input.kind === "loan"
+            ? "Loan waiting"
+            : "OTP waiting";
   const waiting = eventFor(user.id, title, body, input.at);
   const recipients = new Set<string>([
     user.id,
@@ -348,6 +392,12 @@ function queueOtp(
       currency: input.currency,
       expiresAt,
     },
+    mail: [
+      mailTo(user, pendingMailKind(input.kind), {
+        ...moneyLabel(tx.amount, input.currency),
+        detail: input.detail,
+      }),
+    ],
   };
 }
 
@@ -466,7 +516,7 @@ function loanApplication(
   if (!isMoneyCode(code)) return { error: "Choose a currency.", status: 422 };
   const at = new Date().toISOString();
   return queueOtp(state, user, {
-    kind: "transfer",
+    kind: "loan",
     holder: "Loan application",
     bank: "TrustNet Credit",
     routing: "",
@@ -738,6 +788,12 @@ function completeApproval(
         converted,
         rate,
       },
+      mail: [
+        mailTo(payer, "exchange-complete", {
+          ...moneyLabel(row.amount, row.currency),
+          detail: `${row.currency} to ${to}`,
+        }),
+      ],
     };
   }
   if (row.kind === "card") {
@@ -761,6 +817,33 @@ function completeApproval(
       state: markApproval(issued.state, row.id, "approved"),
       eventIds: issued.eventIds,
       value: { id: row.id, status: "approved", ...(issued.value as object) },
+      mail: [
+        mailTo(payer, "card-issued", {
+          detail: `•••• ${row.account}`,
+        }),
+      ],
+    };
+  }
+  if (row.kind === "loan") {
+    const without = dropPendingTx(state, row.txId);
+    const credited = credit(without, row.userId, row.currency, row.amount, {
+      title: "Loan approved",
+      detail: row.note || "Loan credited to your account",
+      amount: row.amount,
+      direction: "in",
+      status: "posted",
+    });
+    if ("error" in credited) return credited;
+    return {
+      state: markApproval(credited.state, row.id, "approved"),
+      eventIds: [credited.eventId],
+      value: { id: row.id, status: "approved" },
+      mail: [
+        mailTo(payer, "loan-complete", {
+          ...moneyLabel(row.amount, row.currency),
+          detail: row.note,
+        }),
+      ],
     };
   }
   if (row.kind === "deposit") {
@@ -780,6 +863,12 @@ function completeApproval(
       state: markApproval(next, row.id, "approved"),
       eventIds: reward ? [credited.eventId, reward.eventId] : [credited.eventId],
       value: { id: row.id, status: "approved" },
+      mail: [
+        mailTo(payer, "deposit-complete", {
+          ...moneyLabel(net, "USD"),
+          detail: row.note,
+        }),
+      ],
     };
   }
   const without = dropPendingTx(state, row.txId);
@@ -791,6 +880,12 @@ function completeApproval(
     state: markApproval(paid.state, row.id, "approved"),
     eventIds: paid.eventIds,
     value: { id: row.id, status: "approved" },
+    mail: [
+      mailTo(payer, completeMailKind(row.kind ?? "transfer"), {
+        ...moneyLabel(row.amount, row.currency),
+        detail: `${row.holder} · ${row.bank}`,
+      }),
+    ],
   };
 }
 
@@ -805,12 +900,15 @@ function decide(
   const row = state.approvals.find((item) => item.id === approvalId);
   if (!row || row.status !== "pending")
     return { error: "That transfer is no longer waiting.", status: 422 };
+  const member = state.users.find((item) => item.id === row.userId);
+  const money = moneyLabel(row.amount, row.currency);
   if (otpExpired(row)) {
     return {
       state: markApproval(state, approvalId, "expired", "expired"),
       eventIds: [] as string[],
       status: 422,
       value: { id: row.id, status: "expired", error: "That OTP request has expired." },
+      mail: member ? [mailTo(member, "otp-expired", money)] : [],
     };
   }
   if (!approve) {
@@ -818,6 +916,7 @@ function decide(
       state: markApproval(state, approvalId, "declined", "expired"),
       eventIds: [] as string[],
       value: { id: row.id, status: "declined" },
+      mail: member ? [mailTo(member, declinedMailKind(row.kind), money)] : [],
     };
   }
   // Never move money from Approve. Admin creates an OTP; the member must enter it.
@@ -839,11 +938,13 @@ function issueOtp(state: BankState, actor: BankUser, approvalId: string) {
     // Older approval rows: attach a fresh 24h OTP window.
   }
   if (otpExpired(row)) {
+    const member = state.users.find((item) => item.id === row.userId);
     return {
       state: markApproval(state, approvalId, "expired", "expired"),
       eventIds: [] as string[],
       status: 422,
       value: { id: row.id, status: "expired", error: "That OTP request has expired." },
+      mail: member ? [mailTo(member, "otp-expired", moneyLabel(row.amount, row.currency))] : [],
     };
   }
   const code = String(100000 + (randomBytes(3).readUIntBE(0, 3) % 900000));
@@ -868,10 +969,19 @@ function issueOtp(state: BankState, actor: BankUser, approvalId: string) {
     `An admin created a 6-digit OTP for ${row.holder}.`,
     at,
   );
+  const member = state.users.find((item) => item.id === row.userId);
   return {
     state: pushEvent(next, event),
     eventIds: [event.id],
     value: { id: row.id, code, expiresAt },
+    mail: member
+      ? [
+          mailTo(member, "otp-ready", {
+            ...moneyLabel(row.amount, row.currency),
+            detail: row.holder,
+          }),
+        ]
+      : [],
   };
 }
 
@@ -901,6 +1011,10 @@ function verifyOtp(
       eventIds: [] as string[],
       status: 422,
       value: { id: row.id, status: "expired", error: "That OTP has expired." },
+      mail: (() => {
+        const member = state.users.find((item) => item.id === row.userId);
+        return member ? [mailTo(member, "otp-expired", moneyLabel(row.amount, row.currency))] : [];
+      })(),
     };
   }
   const digits = code.replace(/\s/g, "");
@@ -1076,6 +1190,7 @@ function openAccount(
     state: next,
     eventIds: [event.id],
     value: { id: user.id, name, email, status: user.status },
+    mail: [mailTo(user, "account-opened")],
   };
 }
 
@@ -1192,6 +1307,7 @@ export async function runAccountCall(call: Call): Promise<Reply> {
         | {
             state?: BankState;
             eventIds?: string[];
+            mail?: MailDraft[];
             value: unknown;
             status?: number;
           }
@@ -1202,6 +1318,9 @@ export async function runAccountCall(call: Call): Promise<Reply> {
           file: null,
           value: { status: result.status, body: { error: result.error } },
         };
+      if (result.mail?.length) {
+        void deliverTransactionalMail(result.mail).catch(() => undefined);
+      }
       if (!result.state)
         return {
           file: null,

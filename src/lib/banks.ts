@@ -659,7 +659,65 @@ export function swiftOfBank(country: string, name: string) {
   return banksIn(country).find((bank) => bank.name === name)?.swift ?? "";
 }
 
+/** Euro-area and other official euro users with SWIFT directories. */
+const EUR_COUNTRIES = [
+  "AT",
+  "BE",
+  "HR",
+  "CY",
+  "EE",
+  "FI",
+  "FR",
+  "DE",
+  "GR",
+  "IE",
+  "IT",
+  "LV",
+  "LT",
+  "LU",
+  "MT",
+  "NL",
+  "PT",
+  "SK",
+  "SI",
+  "ES",
+  "AD",
+  "MC",
+  "SM",
+  "ME",
+] as const;
+
+const CURRENCY_COUNTRIES: Record<string, readonly string[]> = {
+  EUR: EUR_COUNTRIES,
+  XOF: ["BJ", "BF", "CI", "GW", "ML", "NE", "SN", "TG"],
+  XAF: ["CM", "CF", "TD", "CG", "GQ", "GA"],
+  XCD: ["AI", "AG", "DM", "GD", "MS", "KN", "LC", "VC"],
+  XPF: ["PF", "NC", "WF"],
+  USD: ["US", "PR", "EC", "SV", "PA", "TL", "ZW", "LR", "VG", "GU", "AS", "VI", "MP", "MH", "FM", "PW"],
+  AUD: ["AU", "CX", "CC", "NF", "KI", "NR", "TV"],
+  NZD: ["NZ", "CK", "NU", "PN", "TK"],
+  GBP: ["GB", "GG", "JE", "IM", "FK", "GI"],
+  DKK: ["DK", "FO", "GL"],
+  CHF: ["CH", "LI"],
+  ANG: ["CW", "SX"],
+  XCG: ["CW", "SX"],
+  ZAR: ["ZA", "NA", "LS", "SZ"],
+};
+
+const KNOWN_COUNTRY = new Set(WORLD_COUNTRIES.map((item) => item.code));
+
 /** Primary country for a transfer currency (same mapping as currency flags). */
 export function countryForCurrency(currency: string) {
-  return CURRENCY_TO_FLAG[currency.toUpperCase()] ?? "US";
+  const mapped = CURRENCY_TO_FLAG[currency.toUpperCase()] ?? "US";
+  if (mapped === "EU") return "DE";
+  return KNOWN_COUNTRY.has(mapped) ? mapped : "US";
+}
+
+/** Countries that issue or officially use this currency (for the country dropdown). */
+export function countriesForCurrency(currency: string) {
+  const code = currency.toUpperCase();
+  const listed = CURRENCY_COUNTRIES[code];
+  if (listed) return listed.filter((item) => KNOWN_COUNTRY.has(item));
+  const one = countryForCurrency(code);
+  return KNOWN_COUNTRY.has(one) ? [one] : ["US"];
 }

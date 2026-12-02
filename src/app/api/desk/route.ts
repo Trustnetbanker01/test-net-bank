@@ -25,10 +25,6 @@ export async function GET(request: Request) {
     throw error;
   }
   if (!desk) return Response.json({ error: "missing" }, { status: 404 });
-  const known = Number(new URL(request.url).searchParams.get("revision"));
-  if (Number.isInteger(known) && known === desk.revision) {
-    return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
-  }
   const email = await signedEmail(request);
   let plain = desk.state;
   try {
@@ -36,8 +32,13 @@ export async function GET(request: Request) {
   } catch {
     plain = desk.state;
   }
-  if (email && !deskHasUser(plain, email)) {
+  const emailsSealed = plain.users.some((user) => user.email.startsWith("bw1."));
+  if (email && !deskHasUser(plain, email) && !emailsSealed) {
     return Response.json({ error: "missing" }, { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+  const known = Number(new URL(request.url).searchParams.get("revision"));
+  if (Number.isInteger(known) && known === desk.revision) {
+    return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   }
   const view = scopeDesk(plain, email);
   return Response.json({ revision: desk.revision, state: view }, { headers: { "Cache-Control": "no-store" } });

@@ -21,6 +21,7 @@ import {
 } from "firebase/auth";
 import { changeUserEmail } from "@/lib/bank";
 import { authReturnSettings, ensureFirebaseAuth, namedFirebaseAuth } from "@/lib/firebase";
+import { notifyDeskEvent } from "@/lib/notify-event";
 
 export function authContinueSettings(): ActionCodeSettings {
   return authReturnSettings();
@@ -72,6 +73,7 @@ export async function signInWithGoogle(pick = false) {
   if (pick) provider.setCustomParameters({ prompt: "select_account" });
   try {
     const result = await signInWithPopup(auth, provider);
+    void notifyDeskEvent({ type: "sign-in", name: result.user.email?.trim() ?? result.user.displayName ?? undefined });
     return result.user;
   } catch (error) {
     const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
@@ -141,6 +143,7 @@ export async function signInWithGoogleCredential(credential: AuthCredential | nu
   }
   try {
     await signInWithCredential(auth, credential);
+    void notifyDeskEvent({ type: "sign-in", name: auth.currentUser?.email?.trim() ?? undefined });
   } catch (error) {
     const code = googleCode(error);
     if (code === "auth/invalid-credential" || code === "auth/user-token-expired" || code === "auth/invalid-user-token") {

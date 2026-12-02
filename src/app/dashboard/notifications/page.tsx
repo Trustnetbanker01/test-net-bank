@@ -8,7 +8,7 @@ import { ReceiptDialog } from "@/components/receipt-dialog";
 import { toast } from "@/components/toast";
 import { useAccount } from "@/components/use-account";
 import { useI18n } from "@/i18n/provider";
-import { loadBank, markNote, markNotes, notesFor, subscribeBank, when, type BankTx } from "@/lib/bank";
+import { displayNoteBody, displayTxTitle, loadBank, markNote, markNotes, noteMoveDirection, notesFor, subscribeBank, when, type BankTx } from "@/lib/bank";
 import { adminNoteHref, findTxForNote } from "@/lib/receipt";
 import { AlertSubscribeCard } from "./alert-subscribe";
 
@@ -83,8 +83,8 @@ export default function NotificationsPage() {
             return (
               <li key={note.id} data-read={note.read ? "true" : "false"}>
                 <button type="button" onClick={() => (opens ? openNote(note.id) : markNote(note.id, !note.read))}>
-                  <strong>{t(note.title)}</strong>
-                  <span className="muted">{t(note.body)}</span>
+                  <strong>{t(displayTxTitle(note.title, noteMoveDirection(note, bank.txs)))}</strong>
+                  <span className="muted">{t(displayNoteBody(note.body, noteMoveDirection(note, bank.txs)))}</span>
                   <span className="mono">
                     {when(note.at, locale)}
                     {note.read ? "" : ` · ${t("Unread")}`}

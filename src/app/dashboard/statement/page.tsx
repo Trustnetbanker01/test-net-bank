@@ -10,7 +10,7 @@ import { toast } from "@/components/toast";
 import { useAccount } from "@/components/use-account";
 import { useI18n } from "@/i18n/provider";
 import { downloadCsv } from "@/lib/csv";
-import { currencyLabel, localeTag, privacyOf, when, type BankTx } from "@/lib/bank";
+import { currencyLabel, displayTxDetail, displayTxTitle, localeTag, privacyOf, when, type BankTx } from "@/lib/bank";
 import { useFormatLedgerMoney } from "@/hooks/useDisplayMoney";
 import { listedCurrencies } from "@/lib/currencies";
 
@@ -122,13 +122,13 @@ export default function StatementPage() {
                 <span className="tx-main">
                   <div>
                     <strong>
-                      {t(tx.title)}
+                      {t(displayTxTitle(tx.title, tx.direction))}
                       {tx.status === "pending" ? (
                         <span className="tx-pending-tag">{t("Pending")}</span>
                       ) : null}
                     </strong>
                     <span className="muted">
-                      {t(tx.detail)} · {when(tx.at, locale)}
+                      {t(displayTxDetail(tx.detail, tx.direction))} · {when(tx.at, locale)}
                     </span>
                   </div>
                 </span>
@@ -169,8 +169,8 @@ export default function StatementPage() {
             ["Date", "Title", "Detail", "Direction", "Currency", "Amount"],
             ...txs.map((tx) => [
               tx.at,
-              tx.title,
-              tx.detail,
+              displayTxTitle(tx.title, tx.direction),
+              displayTxDetail(tx.detail, tx.direction),
               tx.direction,
               tx.currency,
               String(tx.amount),

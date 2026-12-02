@@ -1,13 +1,10 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { BankPickerMenu } from "@/components/BankPickerMenu";
 import { CurrencyFlag } from "@/components/currency-flag";
 import { useI18n } from "@/i18n/provider";
 import { BANK_COUNTRIES, banksIn, loadBanksForCountry, type BankOption } from "@/lib/banks";
-
-const FULL_LIST_LIMIT = 300;
-const PREVIEW_LIMIT = 150;
-const SEARCH_LIMIT = 500;
 
 function useDismissibleMenu(
   open: boolean,
@@ -99,14 +96,6 @@ export function BankFields({
     if (!folded) return banks;
     return banks.filter((item) => item.name.toLowerCase().includes(folded));
   }, [bankQuery, banks]);
-
-  const visibleBanks = useMemo(() => {
-    if (bankQuery.trim()) return matchedBanks.slice(0, SEARCH_LIMIT);
-    if (matchedBanks.length <= FULL_LIST_LIMIT) return matchedBanks;
-    return matchedBanks.slice(0, PREVIEW_LIMIT);
-  }, [matchedBanks, bankQuery]);
-
-  const hiddenCount = matchedBanks.length - visibleBanks.length;
 
   const customBank = bankQuery.trim();
   const canUseCustom =
@@ -256,63 +245,21 @@ export function BankFields({
                       autoComplete="off"
                     />
                   </div>
-                  <ul className="ccy-menu" id={bankListId} role="listbox" aria-label={t("Bank name")}>
-                    {banksLoading && banks.length === 0 ? (
-                      <li className="ccy-empty" role="presentation">
-                        {t("Loading banks…")}
-                      </li>
-                    ) : null}
-                    {bank && !known ? (
-                      <li>
-                        <button type="button" role="option" aria-selected onClick={() => pickBank(bank)}>
-                          <span>{bank}</span>
-                        </button>
-                      </li>
-                    ) : null}
-                    {canUseCustom ? (
-                      <li>
-                        <button
-                          type="button"
-                          role="option"
-                          aria-selected={false}
-                          onClick={() => pickBank(customBank)}
-                        >
-                          <span>
-                            {t("Other")}: {customBank}
-                          </span>
-                        </button>
-                      </li>
-                    ) : null}
-                    {visibleBanks.map((item) => (
-                      <li key={`${item.swift ?? ""}:${item.name}`}>
-                        <button
-                          type="button"
-                          role="option"
-                          aria-selected={item.name === bank}
-                          onClick={() => pickBank(item.name)}
-                        >
-                          <span>{item.name}</span>
-                        </button>
-                      </li>
-                    ))}
-                    {hiddenCount > 0 ? (
-                      <li className="ccy-empty" role="presentation">
-                        {t("Showing {shown} of {total}. Type to find a bank.", {
-                          shown: String(visibleBanks.length),
-                          total: String(matchedBanks.length),
-                        })}
-                      </li>
-                    ) : !banksLoading && banks.length > 0 ? (
-                      <li className="ccy-empty bank-menu-count" role="presentation">
-                        {t("{count} banks in this country.", { count: String(banks.length) })}
-                      </li>
-                    ) : null}
-                    {filteredBanksEmpty(visibleBanks, canUseCustom, bank, known, banksLoading) ? (
-                      <li className="ccy-empty" role="presentation">
-                        {t("No bank found.")}
-                      </li>
-                    ) : null}
-                  </ul>
+                  <BankPickerMenu
+                    listId={bankListId}
+                    label={t("Bank name")}
+                    banksLoading={banksLoading}
+                    bank={bank}
+                    known={known}
+                    canUseCustom={canUseCustom}
+                    customBank={customBank}
+                    matchedBanks={matchedBanks}
+                    onPick={pickBank}
+                    loadingLabel={t("Loading banks…")}
+                    otherLabel={t("Other")}
+                    emptyLabel={t("No bank found.")}
+                    countLabel={t("{count} banks in this country.", { count: String(banks.length) })}
+                  />
                 </div>
               ) : null}
             </div>
@@ -331,14 +278,4 @@ export function BankFields({
       </div>
     </div>
   );
-}
-
-function filteredBanksEmpty(
-  visibleBanks: BankOption[],
-  canUseCustom: boolean,
-  bank: string,
-  known: boolean,
-  banksLoading: boolean,
-) {
-  return visibleBanks.length === 0 && !canUseCustom && !(bank && !known) && !banksLoading;
 }

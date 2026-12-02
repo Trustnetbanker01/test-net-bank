@@ -23,6 +23,10 @@ import {
   setApprovalLimit,
   setCardFrozen,
   updateCard,
+  displayNoteBody,
+  displayTxDetail,
+  displayTxTitle,
+  noteMoveDirection,
   when,
   type BankState,
   type BankTx,
@@ -490,9 +494,9 @@ export function AdminAccount({
               <button type="button" className="tx-button" onClick={() => setReceipt(tx)}>
                 <span className="tx-main">
                   <div>
-                    <strong>{t(tx.title)}</strong>
+                    <strong>{t(displayTxTitle(tx.title, tx.direction))}</strong>
                     <span className="muted">
-                      {tx.detail} · {when(tx.at, locale)}
+                      {displayTxDetail(tx.detail, tx.direction)} · {when(tx.at, locale)}
                     </span>
                   </div>
                 </span>
@@ -681,18 +685,18 @@ export function AdminAccount({
                   <button type="button" className="tx-button" onClick={() => setReceipt(linked)}>
                     <span className="tx-main">
                       <div>
-                        <strong>{item.title}</strong>
+                        <strong>{displayTxTitle(item.title, noteMoveDirection(item, state.txs))}</strong>
                         <span className="muted">
-                          {item.body} · {when(item.at, locale)}
+                          {displayNoteBody(item.body, noteMoveDirection(item, state.txs))} · {when(item.at, locale)}
                         </span>
                       </div>
                     </span>
                   </button>
                 ) : (
                   <div>
-                    <strong>{item.title}</strong>
+                    <strong>{displayTxTitle(item.title, noteMoveDirection(item, state.txs))}</strong>
                     <span className="muted">
-                      {item.body} · {when(item.at, locale)}
+                      {displayNoteBody(item.body, noteMoveDirection(item, state.txs))} · {when(item.at, locale)}
                     </span>
                   </div>
                 )}

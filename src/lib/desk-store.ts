@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { emptyBank, type BankState, type BankUser } from "@/lib/bank";
 import { emptyBalances } from "@/lib/currencies";
-import { mergeMember, scopeDesk } from "@/lib/desk-scope";
+import { mergeMember, sameDeskEmail, scopeDesk } from "@/lib/desk-scope";
 import { deskToken, readFirestoreDesk, writeFirestoreDesk, writeStoredPhoto } from "@/lib/firestore-desk";
 import {
   DEFAULT_ADMIN_EMAIL_LABEL,
@@ -58,9 +58,7 @@ async function keep(token: string, file: DeskFile) {
 }
 
 function sameMail(user: BankUser, email: string) {
-  const mail = email.trim().toLowerCase();
-  if (!mail || user.email.startsWith("bw1.")) return false;
-  return user.email.toLowerCase() === mail || user.pendingEmail === mail;
+  return sameDeskEmail(user, email);
 }
 
 function actorOf(state: BankState, email: string) {
@@ -104,7 +102,7 @@ export function ensureDeskUser(email: string) {
     if (!mail) return null;
     const current = await readFirestoreDesk(token);
     const opened = current ? openState(current.state) : emptyBank();
-    const staged = opened.users.find((user) => !user.email.startsWith("bw1.") && user.pendingEmail === mail);
+    const staged = opened.users.find((user) => user.pendingEmail?.toLowerCase() === mail);
     if (current && staged) {
       const next = {
         ...opened,

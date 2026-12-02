@@ -12,7 +12,7 @@ import { toast } from "@/components/toast";
 import { useAccount } from "@/components/use-account";
 import { useI18n } from "@/i18n/provider";
 import { downloadCsv } from "@/lib/csv";
-import { MONEY, currencyLabel, when, type MoneyCode } from "@/lib/bank";
+import { MONEY, currencyLabel, displayTxDetail, displayTxTitle, when, type MoneyCode } from "@/lib/bank";
 import { useFormatLedgerMoney } from "@/hooks/useDisplayMoney";
 
 function TransactionsView() {
@@ -47,7 +47,9 @@ function TransactionsView() {
         tx.userId === user.id &&
         (direction === "all" || tx.direction === direction) &&
         (currency === "all" || tx.currency === currency) &&
-        (!q || tx.title.toLowerCase().includes(q) || tx.detail.toLowerCase().includes(q)),
+        (!q ||
+          displayTxTitle(tx.title, tx.direction).toLowerCase().includes(q) ||
+          tx.detail.toLowerCase().includes(q)),
     );
   }, [state, user, query, direction, currency]);
 
@@ -140,7 +142,7 @@ function TransactionsView() {
                 </span>
                 <div>
                   <strong>
-                    {t(tx.title)}
+                    {t(displayTxTitle(tx.title, tx.direction))}
                     {tx.status === "pending" ? <span className="tx-pending-tag">{t("Pending")}</span> : null}
                   </strong>
                   <span className="muted">{when(tx.at, locale)}</span>
@@ -194,7 +196,14 @@ function TransactionsView() {
           setAskExport(false);
           downloadCsv("trustnet-activity.csv", [
             ["Date", "Title", "Detail", "Direction", "Currency", "Amount"],
-            ...rows.map((tx) => [tx.at, tx.title, tx.detail, tx.direction, tx.currency, String(tx.amount)]),
+            ...rows.map((tx) => [
+              tx.at,
+              displayTxTitle(tx.title, tx.direction),
+              displayTxDetail(tx.detail, tx.direction),
+              tx.direction,
+              tx.currency,
+              String(tx.amount),
+            ]),
           ]);
         }}
       />

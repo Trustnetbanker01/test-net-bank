@@ -2,18 +2,17 @@
 
 import { Plus, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { BankPickerMenu } from "@/components/BankPickerMenu";
+import { CurrencyFlag } from "@/components/currency-flag";
 import { useI18n } from "@/i18n/provider";
 import {
   BANK_COUNTRIES,
+  countriesForCurrency,
   countryForCurrency,
   loadBanksForCountry,
   swiftOfBank,
   type BankOption,
 } from "@/lib/banks";
-
-const SEARCH_LIMIT = 500;
-const PREVIEW_LIMIT = 150;
-const FULL_LIST_LIMIT = 300;
 
 function useDismissibleMenu(
   open: boolean,
@@ -57,19 +56,36 @@ export function BankNameSelect({
   onSwift: (swift: string) => void;
 }) {
   const { t } = useI18n();
-  const country = countryForCurrency(currency);
+  const preferredCountries = countriesForCurrency(currency);
+  const [country, setCountry] = useState(() => countryForCurrency(currency));
   const countryName = BANK_COUNTRIES.find((item) => item.code === country)?.name ?? country;
+  const currentCountry = BANK_COUNTRIES.find((item) => item.code === country) ?? BANK_COUNTRIES[0];
 
   const [banks, setBanks] = useState<BankOption[]>([]);
   const [banksLoading, setBanksLoading] = useState(false);
+  const [countryOpen, setCountryOpen] = useState(false);
   const [bankOpen, setBankOpen] = useState(false);
+  const [countryQuery, setCountryQuery] = useState("");
   const [bankQuery, setBankQuery] = useState("");
   const [manual, setManual] = useState(false);
+  const countryRoot = useRef<HTMLDivElement>(null);
   const bankRoot = useRef<HTMLDivElement>(null);
+  const countrySearchRef = useRef<HTMLInputElement>(null);
   const bankSearchRef = useRef<HTMLInputElement>(null);
   const manualRef = useRef<HTMLInputElement>(null);
+  const countryListId = useId();
   const bankListId = useId();
   const known = banks.some((item) => item.name === bank);
+
+  useEffect(() => {
+    const next = countryForCurrency(currency);
+    setCountry(next);
+    setCountryOpen(false);
+    setBankOpen(false);
+    setBankQuery("");
+    setCountryQuery("");
+    setManual(false);
+  }, [currency]);
 
   useEffect(() => {
     let cancelled = false;
@@ -84,19 +100,30 @@ export function BankNameSelect({
     };
   }, [country]);
 
+  const countryChoices = useMemo(() => {
+    const preferred = new Set(preferredCountries);
+    const head = BANK_COUNTRIES.filter((item) => preferred.has(item.code));
+    const rest = BANK_COUNTRIES.filter((item) => !preferred.has(item.code));
+    return [...head, ...rest];
+  }, [preferredCountries]);
+
+  const filteredCountries = useMemo(() => {
+    const folded = countryQuery.trim().toLowerCase();
+    if (!folded) return countryChoices;
+    return countryChoices.filter(
+      (item) =>
+        item.name.toLowerCase().includes(folded) ||
+        item.code.toLowerCase().includes(folded) ||
+        t(item.name).toLowerCase().includes(folded),
+    );
+  }, [countryChoices, countryQuery, t]);
+
   const matchedBanks = useMemo(() => {
     const folded = bankQuery.trim().toLowerCase();
     if (!folded) return banks;
     return banks.filter((item) => item.name.toLowerCase().includes(folded));
   }, [bankQuery, banks]);
 
-  const visibleBanks = useMemo(() => {
-    if (bankQuery.trim()) return matchedBanks.slice(0, SEARCH_LIMIT);
-    if (matchedBanks.length <= FULL_LIST_LIMIT) return matchedBanks;
-    return matchedBanks.slice(0, PREVIEW_LIMIT);
-  }, [matchedBanks, bankQuery]);
-
-  const hiddenCount = matchedBanks.length - visibleBanks.length;
   const customBank = bankQuery.trim();
   const canUseCustom =
     customBank.length > 0 &&
@@ -111,7 +138,17 @@ export function BankNameSelect({
     setBankQuery("");
   }
 
+  function pickCountry(code: string) {
+    setCountry(code);
+    setCountryOpen(false);
+    setCountryQuery("");
+    onBank("");
+    onSwift("");
+    setManual(false);
+  }
+
   function toggleManual() {
+    setCountryOpen(false);
     setBankOpen(false);
     setBankQuery("");
     if (manual) {
@@ -126,135 +163,155 @@ export function BankNameSelect({
     queueMicrotask(() => manualRef.current?.focus());
   }, [manual]);
 
+  useDismissibleMenu(countryOpen, countryRoot, countrySearchRef, () => setCountryOpen(false));
   useDismissibleMenu(bankOpen, bankRoot, bankSearchRef, () => setBankOpen(false));
 
   return (
-    <div className="py-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <label className="text-sm font-medium text-foreground/90">{t("Bank name")}</label>
-        <p className="trust-caption">
-          {t("{currency} · banks in {country}", { currency, country: t(countryName) })}
-          <span className="text-trust-primary/90"> · </span>
-          <span className="font-medium text-trust-primary">{t("Tap + if your bank is not listed")}</span>
-        </p>
+    <div className="split">
+      <div className="field">
+        <span>{t("Country")}</span>
+        <div className={`ccy${countryOpen ? " is-open" : ""}`} ref={countryRoot}>
+          <button
+            type="button"
+            className="ccy-button"
+            aria-haspopup="listbox"
+            aria-expanded={countryOpen}
+            aria-controls={countryListId}
+            aria-label={t("Country")}
+            onClick={() => {
+              setBankOpen(false);
+              setCountryOpen((next) => !next);
+            }}
+          >
+            <CurrencyFlag code={currentCountry.code} />
+            <span>{t(currentCountry.name)}</span>
+          </button>
+          {countryOpen ? (
+            <div className="ccy-menu-panel">
+              <div className="ccy-search">
+                <span className="sr-only">{t("Search countries")}</span>
+                <input
+                  ref={countrySearchRef}
+                  value={countryQuery}
+                  onChange={(event) => setCountryQuery(event.target.value)}
+                  placeholder={t("Search countries")}
+                  autoComplete="off"
+                />
+              </div>
+              <ul className="ccy-menu" id={countryListId} role="listbox" aria-label={t("Country")}>
+                {filteredCountries.map((item) => (
+                  <li key={item.code}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={item.code === country}
+                      onClick={() => pickCountry(item.code)}
+                    >
+                      <CurrencyFlag code={item.code} />
+                      <span>{t(item.name)}</span>
+                    </button>
+                  </li>
+                ))}
+                {filteredCountries.length === 0 ? (
+                  <li className="ccy-empty" role="presentation">
+                    {t("No country found.")}
+                  </li>
+                ) : null}
+              </ul>
+            </div>
+          ) : null}
+        </div>
       </div>
-      <input type="hidden" name="bankName" value={bank} required={!manual} />
-      <div className="bank-pick mt-1.5">
-        {manual ? (
-          <input
-            ref={manualRef}
-            aria-label={t("Bank name")}
-            name="bankName"
-            value={bank}
-            autoComplete="organization"
-            required
-            onChange={(event) => onBank(event.target.value)}
-            className="w-full rounded-[8px] border border-[color:var(--trust-border-strong)] bg-trust-chrome px-3 py-2 text-sm text-foreground outline-none focus:border-trust-primary focus:ring-2 focus:ring-trust-primary/20"
-          />
-        ) : (
-          <div className={`ccy${bankOpen ? " is-open" : ""}`} ref={bankRoot}>
-            <button
-              type="button"
-              className="ccy-button"
-              aria-haspopup="listbox"
-              aria-expanded={bankOpen}
-              aria-controls={bankListId}
+      <div className="field">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <span>{t("Bank name")}</span>
+          <p className="trust-caption">
+            {t("{currency} · banks in {country}", { currency, country: t(countryName) })}
+            <span className="text-trust-primary/90"> · </span>
+            <span className="font-medium text-trust-primary">{t("Tap + if your bank is not listed")}</span>
+          </p>
+        </div>
+        <input type="hidden" name="bankName" value={bank} required={!manual} />
+        <div className="bank-pick mt-1.5">
+          {manual ? (
+            <input
+              ref={manualRef}
               aria-label={t("Bank name")}
-              onClick={() => setBankOpen((next) => !next)}
-            >
-              <span className={bank ? "" : "text-trust-muted"}>{bank || t("Choose a bank")}</span>
-            </button>
-            {bankOpen ? (
-              <div className="ccy-menu-panel bank-menu-panel">
-                <div className="ccy-search">
-                  <span className="sr-only">{t("Search banks")}</span>
-                  <input
-                    ref={bankSearchRef}
-                    value={bankQuery}
-                    onChange={(event) => setBankQuery(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" && customBank) {
-                        event.preventDefault();
-                        pickBank(customBank);
-                      }
-                    }}
-                    aria-label={t("Search banks")}
-                    autoComplete="off"
+              name="bankName"
+              value={bank}
+              autoComplete="organization"
+              required
+              onChange={(event) => onBank(event.target.value)}
+              className="w-full rounded-[8px] border border-[color:var(--trust-border-strong)] bg-trust-chrome px-3 py-2 text-sm text-foreground outline-none focus:border-trust-primary focus:ring-2 focus:ring-trust-primary/20"
+            />
+          ) : (
+            <div className={`ccy${bankOpen ? " is-open" : ""}`} ref={bankRoot}>
+              <button
+                type="button"
+                className="ccy-button"
+                aria-haspopup="listbox"
+                aria-expanded={bankOpen}
+                aria-controls={bankListId}
+                aria-label={t("Bank name")}
+                onClick={() => {
+                  setCountryOpen(false);
+                  setBankOpen((next) => !next);
+                }}
+              >
+                <span className={bank ? "" : "text-trust-muted"}>{bank || t("Choose a bank")}</span>
+              </button>
+              {bankOpen ? (
+                <div className="ccy-menu-panel bank-menu-panel">
+                  <div className="ccy-search">
+                    <span className="sr-only">{t("Search banks")}</span>
+                    <input
+                      ref={bankSearchRef}
+                      value={bankQuery}
+                      onChange={(event) => setBankQuery(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" && customBank) {
+                          event.preventDefault();
+                          pickBank(customBank);
+                        }
+                      }}
+                      aria-label={t("Search banks")}
+                      autoComplete="off"
+                    />
+                  </div>
+                  <BankPickerMenu
+                    listId={bankListId}
+                    label={t("Bank name")}
+                    banksLoading={banksLoading}
+                    bank={bank}
+                    known={known}
+                    canUseCustom={canUseCustom}
+                    customBank={customBank}
+                    matchedBanks={matchedBanks}
+                    onPick={pickBank}
+                    loadingLabel={t("Loading banks…")}
+                    otherLabel={t("Other")}
+                    emptyLabel={t("No bank found.")}
+                    countLabel={t("{count} banks in this country.", { count: String(banks.length) })}
                   />
                 </div>
-                <ul className="ccy-menu" id={bankListId} role="listbox" aria-label={t("Bank name")}>
-                  {banksLoading && banks.length === 0 ? (
-                    <li className="ccy-empty" role="presentation">
-                      {t("Loading banks…")}
-                    </li>
-                  ) : null}
-                  {bank && !known ? (
-                    <li>
-                      <button type="button" role="option" aria-selected onClick={() => pickBank(bank)}>
-                        <span>{bank}</span>
-                      </button>
-                    </li>
-                  ) : null}
-                  {canUseCustom ? (
-                    <li>
-                      <button type="button" role="option" aria-selected={false} onClick={() => pickBank(customBank)}>
-                        <span>
-                          {t("Other")}: {customBank}
-                        </span>
-                      </button>
-                    </li>
-                  ) : null}
-                  {visibleBanks.map((item) => (
-                    <li key={`${item.swift ?? ""}:${item.name}`}>
-                      <button
-                        type="button"
-                        role="option"
-                        aria-selected={item.name === bank}
-                        onClick={() => pickBank(item.name)}
-                      >
-                        <span>{item.name}</span>
-                      </button>
-                    </li>
-                  ))}
-                  {hiddenCount > 0 ? (
-                    <li className="ccy-empty" role="presentation">
-                      {t("Showing {shown} of {total}. Type to find a bank.", {
-                        shown: String(visibleBanks.length),
-                        total: String(matchedBanks.length),
-                      })}
-                    </li>
-                  ) : !banksLoading && banks.length > 0 ? (
-                    <li className="ccy-empty bank-menu-count" role="presentation">
-                      {t("{count} banks in this country.", { count: String(banks.length) })}
-                    </li>
-                  ) : null}
-                  {visibleBanks.length === 0 &&
-                  !canUseCustom &&
-                  !(bank && !known) &&
-                  !banksLoading ? (
-                    <li className="ccy-empty" role="presentation">
-                      {t("No bank found.")}
-                    </li>
-                  ) : null}
-                </ul>
-              </div>
-            ) : null}
-          </div>
-        )}
-        <button
-          type="button"
-          className="bank-add"
-          aria-label={manual ? t("Choose a bank") : t("Other")}
-          aria-pressed={manual}
-          title={manual ? t("Choose a bank") : t("Type bank name manually")}
-          onClick={toggleManual}
-        >
-          {manual ? (
-            <X className="h-5 w-5" strokeWidth={2.5} aria-hidden />
-          ) : (
-            <Plus className="h-6 w-6" strokeWidth={2.75} aria-hidden />
+              ) : null}
+            </div>
           )}
-        </button>
+          <button
+            type="button"
+            className="bank-add"
+            aria-label={manual ? t("Choose a bank") : t("Other")}
+            aria-pressed={manual}
+            title={manual ? t("Choose a bank") : t("Type bank name manually")}
+            onClick={toggleManual}
+          >
+            {manual ? (
+              <X className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+            ) : (
+              <Plus className="h-6 w-6" strokeWidth={2.75} aria-hidden />
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );

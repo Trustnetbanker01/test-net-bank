@@ -117,6 +117,62 @@ export function alertsOf(user: BankUser): AlertPrefs {
   return { ...DEFAULT_ALERTS, ...user.alerts };
 }
 
+export function accountMoveCopy(direction: "in" | "out") {
+  return direction === "in"
+    ? { title: "Account credited", detail: "Credited to your account" }
+    : { title: "Account debited", detail: "Debited from your account" };
+}
+
+function adminMoveLabel(text: string) {
+  if (typeof text !== "string") return false;
+  const s = text.trim().toLowerCase();
+  if (!s) return false;
+  if (s.includes("administrat")) return true;
+  if (s.includes("funds added") || s.includes("funds removed")) return true;
+  return (
+    s === "admin adjustment" ||
+    s === "balance adjustment" ||
+    s === "account credit" ||
+    s === "account debit" ||
+    s === "admin credit" ||
+    s === "admin debit"
+  );
+}
+
+function inferMoveDirection(text: string, fallback: "in" | "out" = "in"): "in" | "out" {
+  const s = typeof text === "string" ? text.trim() : "";
+  if (s.startsWith("−") || s.startsWith("-")) return "out";
+  if (s.startsWith("+")) return "in";
+  if (/\bdebit/i.test(s)) return "out";
+  if (/\bcredit/i.test(s)) return "in";
+  return fallback;
+}
+
+export function displayTxTitle(title: string, direction: "in" | "out" = "in") {
+  return adminMoveLabel(title) ? accountMoveCopy(direction).title : title;
+}
+
+export function displayTxDetail(detail: string, direction: "in" | "out" = "in") {
+  return adminMoveLabel(detail) ? accountMoveCopy(direction).detail : detail;
+}
+
+export function displayNoteBody(body: string, direction: "in" | "out" = "in") {
+  if (typeof body !== "string") return "";
+  if (!adminMoveLabel(body) && !/administrat/i.test(body)) return body;
+  const copy = accountMoveCopy(direction);
+  const prefix = body.match(/^([+−+\-][A-Z]{3}\s[\d.,]+\.)\s*/);
+  return prefix ? `${prefix[1]} ${copy.detail}` : copy.detail;
+}
+
+export function noteMoveDirection(
+  note: { title: string; body: string; txId?: string },
+  txs?: BankTx[],
+): "in" | "out" {
+  const linked = note.txId && txs ? txs.find((tx) => tx.id === note.txId) : undefined;
+  if (linked) return linked.direction;
+  return inferMoveDirection(`${note.title} ${note.body}`);
+}
+
 export type BankTx = {
   id: string;
   userId: string;
@@ -210,7 +266,7 @@ export type BankApproval = TransferDraft & {
   at: string;
   ref?: string;
   /** Waits for an admin OTP before anything changes. */
-  kind?: "transfer" | "deposit" | "card" | "exchange";
+  kind?: "transfer" | "deposit" | "card" | "exchange" | "loan";
   /** When set, completion needs the 6-digit OTP an admin creates. */
   otpExpiresAt?: string;
   otpCode?: string;
@@ -330,7 +386,11 @@ export function normalizeBank(parsed: Partial<BankState>): BankState {
   const placeholderIds = new Set(users.filter((user) => placeholderEmails.has(readableMail(user.email))).map((user) => user.id));
   const keptUsers = users.filter((user) => !placeholderIds.has(user.id));
   const owned = <T extends { userId?: string }>(rows: T[]) => rows.filter((row) => !row.userId || !placeholderIds.has(row.userId));
-  const txs = owned(parsed.txs ?? []);
+  const txs = owned(parsed.txs ?? []).map((tx) => {
+    if (!adminMoveLabel(tx.title ?? "") && !adminMoveLabel(tx.detail ?? "")) return tx;
+    const copy = accountMoveCopy(tx.direction);
+    return { ...tx, title: copy.title, detail: copy.detail };
+  });
   const cards = owned((parsed.cards ?? []).map((card) => ({
     ...card,
     frozen: Boolean(card.frozen),
@@ -345,7 +405,25 @@ export function normalizeBank(parsed: Partial<BankState>): BankState {
         ? note.channel
         : undefined,
     txId: typeof note.txId === "string" && note.txId.length > 0 ? note.txId : undefined,
-  }))).filter((note) => note.id !== "note_deposit_bw" && note.id !== "note_admin_bw");
+  }))).filter((note) => note.id !== "note_deposit_bw" && note.id !== "note_admin_bw")
+    .map((note) => {
+      if (!adminMoveLabel(note.title ?? "") && !/administrat/i.test(note.body ?? "")) return note;
+      const direction = noteMoveDirection(note, txs);
+      return {
+        ...note,
+        title: displayTxTitle(note.title, direction),
+        body: displayNoteBody(note.body, direction),
+      };
+    });
+  const events = (Array.isArray(parsed.events) ? parsed.events : []).map((event) => {
+    if (!adminMoveLabel(event.title ?? "") && !/administrat/i.test(event.body ?? "")) return event;
+    const direction = inferMoveDirection(`${event.title} ${event.body ?? ""}`);
+    return {
+      ...event,
+      title: displayTxTitle(event.title, direction),
+      body: displayNoteBody(event.body ?? "", direction),
+    };
+  });
   return {
     users: keptUsers,
     txs,
@@ -359,7 +437,7 @@ export function normalizeBank(parsed: Partial<BankState>): BankState {
     })),
     schedules: Array.isArray(parsed.schedules) ? parsed.schedules : [],
     approvals: Array.isArray(parsed.approvals) ? parsed.approvals : [],
-    events: Array.isArray(parsed.events) ? parsed.events : [],
+    events,
   };
 }
 
@@ -472,13 +550,19 @@ function keepRecentNotes(_previous: BankState | null, remote: BankState) {
   return withHeld(remote);
 }
 
-export async function replaceBank(incoming: BankState, token?: string) {
+export async function replaceBank(incoming: BankState, token?: string, force = false) {
   const ticket = ++replaceSerial;
   commitSerial += 1;
   const raw = JSON.parse(JSON.stringify(incoming)) as BankState;
   if (!stateNeedsOpen(raw)) {
-    const stored = normalizeBank(raw);
-    if (ticket !== replaceSerial) return;
+    const stored = normalizeBank({
+      ...raw,
+      txs: raw.txs ?? [],
+      notes: raw.notes ?? [],
+      events: raw.events ?? [],
+      users: raw.users ?? [],
+    });
+    if (!force && ticket !== replaceSerial) return;
     applyingRemote = true;
     let changed = false;
     try {
@@ -493,9 +577,9 @@ export async function replaceBank(incoming: BankState, token?: string) {
     return;
   }
   let opened = await openRemote(raw, token);
-  if (ticket !== replaceSerial) return;
+  if (!force && ticket !== replaceSerial) return;
   if (!opened || stateNeedsOpen(opened)) opened = await openRemote(raw, token);
-  if (ticket !== replaceSerial) return;
+  if (!force && ticket !== replaceSerial) return;
   const readable = opened && !stateNeedsOpen(opened) ? opened : raw;
   if (stateNeedsOpen(readable) && !readable.users.some((user) => !user.email.startsWith("bw1."))) return;
   applyingRemote = true;
@@ -816,13 +900,23 @@ export function adjustBalance(actorId: string, userId: string, code: MoneyCode, 
   const delta = Math.round((next - current) * factor) / factor;
   if (delta === 0) return null;
   const result = applyMove(state, userId, code, delta, {
-    title: delta > 0 ? "Account credited" : "Account debited",
-    detail: delta > 0 ? "Funds added to your balance" : "Funds removed from your balance",
+    ...accountMoveCopy(delta > 0 ? "in" : "out"),
     amount: Math.abs(delta),
     direction: delta > 0 ? "in" : "out",
   });
   if (result.error) return result.error;
   saveBank(result.state);
+  if (typeof window !== "undefined") {
+    void import("@/lib/notify-event").then(({ notifyDeskEvent }) =>
+      notifyDeskEvent({
+        type: delta > 0 ? "account-credited" : "account-debited",
+        name: user.name,
+        to: user.email,
+        amount: String(Math.abs(delta)),
+        currency: code,
+      }),
+    );
+  }
   return null;
 }
 
@@ -926,6 +1020,17 @@ export function addUser(input: {
     cards: card ? [card, ...state.cards] : state.cards,
     notes: [welcome, ...opened, ...state.notes],
   });
+  if (typeof window !== "undefined") {
+    void import("@/lib/notify-event").then(({ notifyDeskEvent }) =>
+      notifyDeskEvent({
+        type: "account-opened",
+        name: input.name,
+        to: input.email,
+        amount: input.balance > 0 ? String(input.balance) : undefined,
+        currency: input.balance > 0 ? "USD" : undefined,
+      }),
+    );
+  }
   return { error: null, last4 };
 }
 

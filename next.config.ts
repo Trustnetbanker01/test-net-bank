@@ -14,8 +14,13 @@ const securityHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   {
     key: "Content-Security-Policy",
-    value:
-      "upgrade-insecure-requests; default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src 'self' https: wss:; img-src 'self' https: data: blob:; frame-src 'self' https:;",
+    value: [
+      ...(isProd ? ["upgrade-insecure-requests"] : []),
+      "default-src 'self' http: https: data: blob: 'unsafe-inline' 'unsafe-eval'",
+      "connect-src 'self' http: https: ws: wss:",
+      "img-src 'self' https: data: blob:",
+      "frame-src 'self' https:",
+    ].join("; "),
   },
   ...(isProd
     ? [
@@ -37,7 +42,14 @@ const nextConfig: NextConfig = {
     "/api/i18n/[locale]": ["./src/i18n/cache/**/*", "./data/i18n-cache/**/*"],
     "/api/i18n/extra/[locale]": ["./src/i18n/cache/**/*", "./data/i18n-cache/**/*"],
   },
-  allowedDevOrigins: ["127.0.0.1", "localhost", "https://localhost:3000", "https://127.0.0.1:3000"],
+  allowedDevOrigins: [
+    "127.0.0.1",
+    "localhost",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://localhost:3000",
+    "https://127.0.0.1:3000",
+  ],
   devIndicators: false,
   async redirects() {
     return [{ source: "/apply", destination: "/register", permanent: true }];

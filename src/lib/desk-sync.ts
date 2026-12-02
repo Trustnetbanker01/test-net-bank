@@ -29,26 +29,38 @@ export async function claimDeskAccount(token: string) {
   const response = await fetch("/api/desk", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
   }).catch(() => null);
-  if (!response?.ok) return false;
+  if (!response?.ok) return null;
   const data = (await response.json().catch(() => null)) as { revision?: number; state?: BankState } | null;
-  if (!data?.state || typeof data.revision !== "number") return false;
-  if (newerThan(data.revision)) return true;
+  if (!data?.state || typeof data.revision !== "number") return null;
   rememberRevision(data.revision);
-  await replaceBank(data.state, token);
-  return true;
+  try {
+    await replaceBank(data.state, token, true);
+  } catch {
+    return data.state;
+  }
+  return data.state;
 }
 
 /** Loads the signed-in desk with a token from a probe sign-in, before the real session starts. */
 export async function adoptDeskToken(token: string): Promise<"ready" | "offline"> {
-  let remote = await pullDesk(token);
-  if (remote.status === "offline") remote = await pullDesk(token);
+  let remote = await pullDesk(token, true);
+  if (remote.status === "offline") remote = await pullDesk(token, true);
   if (remote.status === "updated") {
     rememberRevision(remote.revision);
-    await replaceBank(remote.state, token);
+    try {
+      await replaceBank(remote.state, token, true);
+    } catch {
+      return "offline";
+    }
     return "ready";
   }
-  if (remote.status === "current" || remote.status === "missing") return "ready";
+  if (remote.status === "missing") {
+    const claimed = await claimDeskAccount(token);
+    return claimed ? "ready" : "offline";
+  }
+  if (remote.status === "current") return "ready";
   return "offline";
 }
 

@@ -6,6 +6,7 @@ import ro from "@/i18n/catalogs/ro.json";
 import ru from "@/i18n/catalogs/ru.json";
 import th from "@/i18n/catalogs/th.json";
 import { de } from "@/i18n/de";
+import { deskLabels } from "@/i18n/desk-labels";
 import { es } from "@/i18n/es";
 import { fr } from "@/i18n/fr";
 import { hi } from "@/i18n/hi";
@@ -26,16 +27,20 @@ function fill(base: Record<string, string>, rows: string[][], index: number) {
  return next;
 }
 
+function withDesk(locale: string, base: Record<string, string>) {
+ return { ...base, ...(deskLabels[locale] ?? {}) };
+}
+
 export const catalog: Record<string, Record<string, string>> = {
- es,
- fr: fill(fr, rowsEu, 1),
- de: fill(de, rowsEu, 2),
- pt: fill(pt, rowsEu, 3),
- zh: fill(zh, rowsAsia, 1),
- ja: fill(ja, rowsAsia, 2),
- ko: fill(ko, rowsAsia, 3),
- hi: fill(hi, rowsAsia, 4),
- ar: fill(ar, rowsAsia, 5),
+ es: withDesk("es", es),
+ fr: withDesk("fr", fill(fr, rowsEu, 1)),
+ de: withDesk("de", fill(de, rowsEu, 2)),
+ pt: withDesk("pt", fill(pt, rowsEu, 3)),
+ zh: withDesk("zh", fill(zh, rowsAsia, 1)),
+ ja: withDesk("ja", fill(ja, rowsAsia, 2)),
+ ko: withDesk("ko", fill(ko, rowsAsia, 3)),
+ hi: withDesk("hi", fill(hi, rowsAsia, 4)),
+ ar: withDesk("ar", fill(ar, rowsAsia, 5)),
  id,
  ms,
  ro,
