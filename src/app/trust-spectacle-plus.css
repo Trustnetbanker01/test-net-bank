@@ -234,9 +234,42 @@
   }
 }
 
+.trust-auth-brand {
+  position: relative;
+  padding: 0.25rem 0;
+}
+
+.trust-auth-brand__glow {
+  position: absolute;
+  inset: -20% 10% auto;
+  height: 120px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--trust-primary) 28%, transparent),
+    transparent 70%
+  );
+  filter: blur(18px);
+  pointer-events: none;
+  animation: trust-spectacle-nav-aura 4s ease-in-out infinite;
+}
+
+.trust-auth-brand__name {
+  font-size: clamp(1.35rem, 4vw, 1.75rem);
+  line-height: 1.15;
+}
+
+.trust-auth-brand__word--accent {
+  text-shadow: 0 0 28px color-mix(in srgb, var(--trust-primary) 35%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .trust-spectacle-meteors,
   .trust-spectacle-prism {
     display: none !important;
+  }
+
+  .trust-auth-brand__glow {
+    animation: none;
   }
 }

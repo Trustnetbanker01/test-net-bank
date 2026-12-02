@@ -816,8 +816,8 @@ export function adjustBalance(actorId: string, userId: string, code: MoneyCode, 
   const delta = Math.round((next - current) * factor) / factor;
   if (delta === 0) return null;
   const result = applyMove(state, userId, code, delta, {
-    title: delta > 0 ? "Account credit" : "Account debit",
-    detail: "Adjusted by an administrator",
+    title: delta > 0 ? "Account credited" : "Account debited",
+    detail: delta > 0 ? "Funds added to your balance" : "Funds removed from your balance",
     amount: Math.abs(delta),
     direction: delta > 0 ? "in" : "out",
   });

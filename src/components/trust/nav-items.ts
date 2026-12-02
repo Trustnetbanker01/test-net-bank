@@ -9,7 +9,6 @@ import {
   Plus,
   Receipt,
   Settings,
-  Gift,
   Headphones,
   Shield,
   ShieldCheck,
@@ -37,7 +36,6 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard/notifications", label: "Alerts", icon: Bell },
   { href: "/dashboard/transactions", label: "History", icon: Clock },
   { href: "/dashboard/loans", label: "Loans", icon: Zap },
-  { href: "/dashboard/referrals", label: "Refer & Earn", icon: Gift },
   { href: "/dashboard/support", label: "Support", icon: Headphones },
   { href: "/dashboard/settings", label: "Profile & Settings", icon: Settings },
   { href: "/dashboard/admin", label: "Admin Console", icon: Shield, adminOnly: true },
@@ -73,7 +71,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     id: "grow",
     title: "Grow & security",
-    itemHrefs: ["/dashboard/loans", "/dashboard/referrals", "/dashboard/approvals"],
+    itemHrefs: ["/dashboard/loans", "/dashboard/approvals"],
   },
   {
     id: "account",

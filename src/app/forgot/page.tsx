@@ -18,7 +18,7 @@ export default function ForgotPage() {
       }
       aside={<AuthMarketingAside variant="forgot" />}
       form={
-        <Suspense fallback={<p className="trust-caption text-center">Loading…</p>}>
+        <Suspense fallback={null}>
           <ForgotForm />
         </Suspense>
       }

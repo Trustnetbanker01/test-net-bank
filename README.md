@@ -43,6 +43,17 @@ On Vercel you can optionally set `FIREBASE_SERVICE_ACCOUNT` for push — not req
 
 Check: `GET /api/health/firebase` → `productionReady: true` when the web config is present.
 
+## Transactional email (optional)
+
+Sign-in, deposit, and withdrawal alerts use [Resend](https://resend.com) when configured:
+
+| Variable | Purpose |
+|----------|---------|
+| `RESEND_API_KEY` | API key from Resend |
+| `RESEND_FROM` | Sender, e.g. `TrustNet Bank <notify@yourdomain.com>` |
+
+Without these, the app runs normally and skips outbound mail.
+
 ## Deploy on Vercel
 
 - **Root directory:** this folder (`trust bank`).

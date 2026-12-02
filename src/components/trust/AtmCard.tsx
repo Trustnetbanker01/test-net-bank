@@ -40,6 +40,7 @@ export function AtmCard({
   const displayed = useDisplayAmount(serviceBalance, serviceCurrency);
   const displayName = holder.trim().toUpperCase();
   const balanceMasked = mask(formatMoney(displayed.amount, displayed.currency));
+  const panLast4 = (last4.replace(/\D/g, "").slice(-4) || "0000").padStart(4, "0");
 
   return (
     <div className="trust-atm-stage w-full" data-tour="home-card">
@@ -100,21 +101,20 @@ export function AtmCard({
 
           <div className="trust-card-chip mt-5 h-9 w-[46px] shrink-0 rounded-[5px] border border-amber-300/40 bg-gradient-to-br from-[#f0dfa0] via-[#e5c35f] to-[#c99b2e]" />
 
-          {hasCard && last4 ? (
-            <p
-              className={cn(
-                "trust-card-pan trust-card-pan--settle mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono font-medium text-white sm:gap-x-3",
-                variant === "desktop"
-                  ? "text-base tracking-[0.28em]"
-                  : "text-[13px] tracking-[0.2em] sm:text-[15px] sm:tracking-[0.26em]",
-              )}
-            >
-              <span className="trust-pan-group">••••</span>
-              <span className="trust-pan-group">••••</span>
-              <span className="trust-pan-group">••••</span>
-              <span className="trust-pan-group tracking-[0.18em] sm:tracking-[0.22em]">{last4}</span>
-            </p>
-          ) : null}
+          <p
+            className={cn(
+              "trust-card-pan trust-card-pan--settle mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono font-medium text-white sm:gap-x-3",
+              variant === "desktop"
+                ? "text-base tracking-[0.28em]"
+                : "text-[13px] tracking-[0.2em] sm:text-[15px] sm:tracking-[0.26em]",
+            )}
+            aria-label={t("Card number ending {last4}", { last4: panLast4 })}
+          >
+            <span className="trust-pan-group">••••</span>
+            <span className="trust-pan-group">••••</span>
+            <span className="trust-pan-group">••••</span>
+            <span className="trust-pan-group tracking-[0.18em] sm:tracking-[0.22em]">{panLast4}</span>
+          </p>
           <p className="mt-2 text-xs text-blue-100/90">
             <Link href="/dashboard/cards" className="font-semibold underline underline-offset-2">
               {hasCard ? t("Manage cards") : t("Create new card")}

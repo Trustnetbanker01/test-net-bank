@@ -18,7 +18,7 @@ export default function LoginPage() {
       }
       aside={<AuthMarketingAside variant="signIn" />}
       form={
-        <Suspense fallback={<p className="trust-caption text-center">Loading…</p>}>
+        <Suspense fallback={null}>
           <LoginForm />
         </Suspense>
       }

@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Building2,
   Clock,
   CreditCard,
   FileText,
   Mail,
-  Gift,
   MessageSquare,
   Plus,
   Send,
@@ -21,16 +20,11 @@ import { AnimatedBalance } from "@/components/live/AnimatedBalance";
 import { LiveInsightPanel } from "@/components/live/LiveInsightPanel";
 import { HomeRecentActivity } from "@/components/trust/HomeRecentActivity";
 import { useDesk } from "@/components/desk-provider";
-import { useConfirm } from "@/components/ui/ConfirmProvider";
 import { useDisplayAmount } from "@/hooks/useDisplayMoney";
 import { OtpDialog } from "@/components/security/OtpDialog";
 import { usePendingOtpGate } from "@/hooks/usePendingOtpGate";
-import type { PendingApprovalPayload } from "@/lib/pending-approval";
 import { OtpPendingBar } from "@/components/trust/OtpPendingBar";
-import { toast } from "@/components/toast";
-import { useAccount } from "@/components/use-account";
 import { useI18n } from "@/i18n/provider";
-import { postAccount } from "@/lib/flow-api";
 import { HomeFeatureNav } from "@/components/trust/HomeFeatureNav";
 
 type HomeScreenProps = {
@@ -63,119 +57,18 @@ export function HomeScreen(props: HomeScreenProps) {
   );
 }
 
-function useHomeState(
-  props: Pick<
-    HomeScreenProps,
-    "accountBalance" | "simulatedAccountId" | "serviceBalance" | "walletCurrency"
-  > & {
-    onPendingApproval?: (data: PendingApprovalPayload) => boolean;
-  },
-) {
-  const { t } = useI18n();
-  const confirm = useConfirm();
-  const { refresh } = useDesk();
-  const { user } = useAccount();
+function useHomeMask() {
   const [hidden, setHidden] = useState(false);
-  const [simulated, setSimulated] = useState(props.accountBalance);
-
-  const [editingUsd, setEditingUsd] = useState(false);
-  const [editPin, setEditPin] = useState("");
-
-  useEffect(() => {
-    if (!editingUsd) setSimulated(props.accountBalance);
-  }, [props.accountBalance, editingUsd]);
-
-  async function saveSimulated(amount: number) {
-    if (!props.simulatedAccountId || !user) return;
-    if (editPin !== user.pin) {
-      toast(t("PIN does not match this account."));
-      return;
-    }
-    const delta = Math.round((amount - simulated) * 100) / 100;
-    if (Math.abs(delta) < 0.001) {
-      setSimulated(amount);
-      return;
-    }
-    const currency = props.walletCurrency || "USD";
-    const result =
-      delta > 0
-        ? await postAccount("deposits", { amount: delta, method: "wire" })
-        : await postAccount("payments", {
-            holder: "Wallet adjustment",
-            bank: "TrustNet",
-            account: user.email,
-            routing: "",
-            swift: "",
-            note: "International wallet decrease",
-            amount: Math.abs(delta),
-            currency,
-          });
-    if (result.error) {
-      toast(t(result.error));
-      return;
-    }
-    if (props.onPendingApproval?.(result.body as PendingApprovalPayload)) {
-      toast(t("For security purposes, get the OTP from an admin."));
-      return;
-    }
-    setSimulated(amount);
-    setEditPin("");
-    await refresh();
-  }
-
-  const [draftUsd, setDraftUsd] = useState("");
-
-  function startEditUsd() {
-    setDraftUsd(String(simulated));
-    setEditingUsd(true);
-  }
-
-  async function commitEditUsd() {
-    const next = Number(draftUsd.replace(/,/g, ""));
-    if (!Number.isFinite(next) || next < 0) return;
-    const ok = await confirm({
-      title: "Update wallet balance?",
-      descriptionRaw: t("Set your international wallet to {amount}?", {
-        amount: next.toLocaleString(),
-      }),
-      confirmLabel: "Save",
-    });
-    if (!ok) return;
-    await saveSimulated(next);
-    setEditingUsd(false);
-  }
-
   const mask = (value: string) => (hidden ? "••••••" : value);
-
-  return {
-    hidden,
-    setHidden,
-    simulated,
-    mask,
-    serviceBalance: props.serviceBalance,
-    editingUsd,
-    setEditingUsd,
-    draftUsd,
-    setDraftUsd,
-    editPin,
-    setEditPin,
-    startEditUsd,
-    commitEditUsd,
-    refresh,
-  };
+  return { hidden, setHidden, mask };
 }
 
 function HomeMobile(props: HomeScreenProps) {
   const { firstName, cardLast4, cardHolder, hasCard, totalUsers, activeUsers, serviceBalance, accountBalance } =
     props;
   const otpGate = usePendingOtpGate();
-  const state = useHomeState({
-    accountBalance,
-    simulatedAccountId: props.simulatedAccountId,
-    serviceBalance,
-    walletCurrency: props.walletCurrency,
-    onPendingApproval: otpGate.tryOpen,
-  });
+  const { refresh } = useDesk();
+  const state = useHomeMask();
   const { t } = useI18n();
   const greeting = t(greetingForHour(new Date().getHours()));
 
@@ -191,7 +84,7 @@ function HomeMobile(props: HomeScreenProps) {
       <AtmCard
         hidden={state.hidden}
         onToggleHidden={() => state.setHidden((v) => !v)}
-        serviceBalance={state.serviceBalance}
+        serviceBalance={serviceBalance}
         serviceCurrency={props.serviceCurrency}
         last4={cardLast4}
         hasCard={hasCard}
@@ -202,21 +95,10 @@ function HomeMobile(props: HomeScreenProps) {
 
       <BalanceGrid
         hidden={state.hidden}
-        serviceBalance={state.serviceBalance}
+        serviceBalance={serviceBalance}
         serviceCurrency={props.serviceCurrency}
         walletCurrency={props.walletCurrency}
-        simulated={state.simulated}
-        onEdit={state.startEditUsd}
-        editingUsd={state.editingUsd}
-        draftUsd={state.draftUsd}
-        setDraftUsd={state.setDraftUsd}
-        onCommitEdit={state.commitEditUsd}
-        onCancelEdit={() => {
-          state.setEditingUsd(false);
-          state.setEditPin("");
-        }}
-        editPin={state.editPin}
-        setEditPin={state.setEditPin}
+        accountBalance={accountBalance}
         mask={state.mask}
         layout="mobile"
       />
@@ -238,7 +120,7 @@ function HomeMobile(props: HomeScreenProps) {
         onClose={otpGate.close}
         onVerified={async () => {
           otpGate.clear();
-          await state.refresh?.();
+          await refresh();
         }}
       />
     </div>
@@ -249,13 +131,8 @@ function HomeDesktop(props: HomeScreenProps) {
   const { firstName, cardLast4, cardHolder, hasCard, totalUsers, activeUsers, serviceBalance, accountBalance } =
     props;
   const otpGate = usePendingOtpGate();
-  const state = useHomeState({
-    accountBalance,
-    simulatedAccountId: props.simulatedAccountId,
-    serviceBalance,
-    walletCurrency: props.walletCurrency,
-    onPendingApproval: otpGate.tryOpen,
-  });
+  const { refresh } = useDesk();
+  const state = useHomeMask();
   const { t } = useI18n();
   const greeting = t(greetingForHour(new Date().getHours()));
 
@@ -279,7 +156,7 @@ function HomeDesktop(props: HomeScreenProps) {
           <AtmCard
             hidden={state.hidden}
             onToggleHidden={() => state.setHidden((v) => !v)}
-            serviceBalance={state.serviceBalance}
+            serviceBalance={serviceBalance}
             serviceCurrency={props.serviceCurrency}
             last4={cardLast4}
             hasCard={hasCard}
@@ -291,21 +168,10 @@ function HomeDesktop(props: HomeScreenProps) {
         <div className="space-y-4 lg:col-span-7">
           <BalanceGrid
             hidden={state.hidden}
-            serviceBalance={state.serviceBalance}
+            serviceBalance={serviceBalance}
             serviceCurrency={props.serviceCurrency}
             walletCurrency={props.walletCurrency}
-            simulated={state.simulated}
-            onEdit={state.startEditUsd}
-        editingUsd={state.editingUsd}
-        draftUsd={state.draftUsd}
-        setDraftUsd={state.setDraftUsd}
-        onCommitEdit={state.commitEditUsd}
-        onCancelEdit={() => {
-          state.setEditingUsd(false);
-          state.setEditPin("");
-        }}
-        editPin={state.editPin}
-        setEditPin={state.setEditPin}
+            accountBalance={accountBalance}
             mask={state.mask}
             layout="desktop"
           />
@@ -326,7 +192,7 @@ function HomeDesktop(props: HomeScreenProps) {
         onClose={otpGate.close}
         onVerified={async () => {
           otpGate.clear();
-          await state.refresh?.();
+          await refresh();
         }}
       />
     </div>
@@ -404,15 +270,7 @@ function BalanceGrid({
   serviceBalance,
   serviceCurrency,
   walletCurrency,
-  simulated,
-  onEdit,
-  onCommitEdit,
-  onCancelEdit,
-  editingUsd,
-  draftUsd,
-  setDraftUsd,
-  editPin,
-  setEditPin,
+  accountBalance,
   mask,
   layout,
 }: {
@@ -420,22 +278,14 @@ function BalanceGrid({
   serviceBalance: number;
   serviceCurrency: string;
   walletCurrency: string;
-  simulated: number;
-  onEdit: () => void;
-  onCommitEdit: () => void;
-  onCancelEdit: () => void;
-  editingUsd: boolean;
-  draftUsd: string;
-  setDraftUsd: (v: string) => void;
-  editPin: string;
-  setEditPin: (v: string) => void;
+  accountBalance: number;
   mask: (s: string) => string;
   layout: "mobile" | "desktop";
 }) {
   const { t } = useI18n();
   const serviceDisplay = useDisplayAmount(serviceBalance, serviceCurrency);
   const showWallet = Boolean(walletCurrency);
-  const walletDisplay = useDisplayAmount(simulated, walletCurrency);
+  const walletDisplay = useDisplayAmount(accountBalance, walletCurrency);
   return (
     <div
       className={cn(
@@ -467,81 +317,29 @@ function BalanceGrid({
         large={layout === "desktop"}
       />
       {showWallet && walletDisplay.ready ? (
-      <div className={cn("trust-card trust-card-elevated trust-card-lift", layout === "desktop" ? "p-5" : "p-3.5")}>
-        <BalanceHeader
+        <MiniBalance
           title="Account Balance"
-          action={
-            !editingUsd ? (
-              <button
-                type="button"
-                onClick={onEdit}
-                className="cursor-pointer text-[10px] font-bold text-trust-primary lg:text-xs"
-              >
-                {t("Edit")}
-              </button>
-            ) : null
+          hint={
+            walletDisplay.isConverted
+              ? t("Shown in {display} · ledger {ledger}", {
+                  display: walletDisplay.currency,
+                  ledger: walletDisplay.ledgerCurrency,
+                })
+              : "International wallet"
           }
+          value={
+            hidden ? (
+              mask(formatMoney(walletDisplay.amount, walletDisplay.currency))
+            ) : (
+              <AnimatedBalance
+                value={walletDisplay.amount}
+                format={(n) => mask(formatMoney(n, walletDisplay.currency))}
+                className="inline"
+              />
+            )
+          }
+          large={layout === "desktop"}
         />
-        {editingUsd ? (
-          <div className="mt-2 space-y-2">
-            <input
-              type="number"
-              min={0}
-              value={draftUsd}
-              onChange={(e) => setDraftUsd(e.target.value)}
-              className="w-full rounded-[8px] border border-[color:var(--trust-border-strong)] bg-trust-chrome px-3 py-2 text-sm text-foreground outline-none focus:border-trust-primary focus:ring-2 focus:ring-trust-primary/20"
-              aria-label={t("International wallet balance")}
-            />
-            <input
-              type="password"
-              inputMode="numeric"
-              autoComplete="off"
-              maxLength={4}
-              value={editPin}
-              onChange={(e) => setEditPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
-              placeholder={t("Transfer PIN (4 digits)")}
-              className="w-full rounded-[8px] border border-[color:var(--trust-border-strong)] bg-trust-chrome px-3 py-2 text-sm text-foreground outline-none focus:border-trust-primary focus:ring-2 focus:ring-trust-primary/20"
-              aria-label={t("Transfer PIN (4 digits)")}
-            />
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={onCommitEdit}
-                className="trust-btn trust-btn-primary flex-1 py-2 text-xs font-bold text-white bg-trust-primary"
-              >
-                {t("Save")}
-              </button>
-              <button
-                type="button"
-                onClick={onCancelEdit}
-                className="trust-btn flex-1 border border-[color:var(--trust-border)] bg-trust-chrome py-2 text-xs font-semibold text-foreground"
-              >
-                {t("Cancel")}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <p
-              className={cn(
-                "trust-money mt-1 font-semibold text-foreground",
-                layout === "desktop" ? "trust-balance text-xl" : "text-base",
-              )}
-            >
-              {hidden ? (
-                mask(formatMoney(walletDisplay.amount, walletDisplay.currency))
-              ) : (
-                <AnimatedBalance
-                  value={walletDisplay.amount}
-                  format={(n) => mask(formatMoney(n, walletDisplay.currency))}
-                  className="inline"
-                />
-              )}
-            </p>
-            <p className="trust-caption mt-1">{t("International wallet")}</p>
-          </>
-        )}
-      </div>
       ) : null}
     </div>
   );
@@ -593,6 +391,7 @@ function BalanceHeader({ title, action }: { title: string; action?: React.ReactN
 }
 
 function AddFundsCta({ className }: { className?: string }) {
+  const { t } = useI18n();
   return (
     <Link
       href="/dashboard/deposit"
@@ -603,7 +402,7 @@ function AddFundsCta({ className }: { className?: string }) {
       )}
     >
       <Plus className="h-5 w-5" strokeWidth={2.25} />
-      Add Funds
+      {t("Add Funds")}
     </Link>
   );
 }
@@ -622,12 +421,6 @@ function QuickActions({ layout }: { layout: "mobile" | "desktop" }) {
       label: "Add Funds",
       icon: Plus,
       color: "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300",
-    },
-    {
-      href: "/dashboard/referrals",
-      label: "Refer & Earn",
-      icon: Gift,
-      color: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
     },
     {
       href: "/dashboard/cards",

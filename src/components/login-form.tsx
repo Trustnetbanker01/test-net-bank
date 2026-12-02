@@ -20,6 +20,8 @@ import { checkSealedCode, checkSealedPin } from "@/lib/vault-client";
 import { verifyTotp } from "@/lib/totp";
 import { defaultPathForBankRole } from "@/lib/admin-routes";
 import { validateForm, forgotPasswordSchema, loginEmailSchema } from "@/lib/validation";
+import { AuthBrandHeader } from "@/components/auth/AuthBrandHeader";
+import { notifyDeskEvent } from "@/lib/notify-event";
 
 function GoogleMark() {
   return (
@@ -106,6 +108,7 @@ export function LoginForm() {
       throw new Error("This account is inactive.");
     }
     await whenDeskReady();
+    void notifyDeskEvent({ type: "sign-in", name: account.name });
     router.push(defaultPathForBankRole(account.role, next));
   }
 
@@ -144,11 +147,11 @@ export function LoginForm() {
     }
   }
 
-  if (session && !busy && !checks) {
-    return <div className="app-hold min-h-[14rem] w-full" aria-busy aria-label={t("Sign in")} />;
-  }
+  if (session && !busy && !checks) return null;
 
   return (
+  <div className="space-y-5 motion-safe:animate-trust-fade-in">
+    <AuthBrandHeader className="lg:hidden" />
     <BankCard
       className="trust-card-spectacle trust-fit-viewport w-full min-w-0 max-w-full"
       title={t("Sign in")}
@@ -306,5 +309,6 @@ export function LoginForm() {
           </Link>
         </p>
     </BankCard>
+  </div>
   );
 }
