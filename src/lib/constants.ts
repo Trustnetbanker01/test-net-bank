@@ -32,5 +32,8 @@ export function greetingForHour(hour: number) {
   return "Good Evening";
 }
 
+/** Public site. Mail links and canonical URLs use this when no host override is set. */
+export const PUBLIC_SITE_URL = "https://trustnetbank.uk";
+
 /** Public site / help-desk contact (mailto links, support page). */
 export const SUPPORT_EMAIL = "Trustnetbanker01@gmail.com";

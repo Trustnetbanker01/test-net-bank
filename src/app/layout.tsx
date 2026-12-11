@@ -9,6 +9,7 @@ import { PushBridge } from "@/components/push-bridge";
 import { I18nProvider } from "@/i18n/provider";
 import { SessionProvider } from "@/components/session";
 import { LiveChat } from "@/components/live-chat";
+import { PUBLIC_SITE_URL } from "@/lib/constants";
 import { Toaster } from "@/components/toast";
 import "./globals.css";
 
@@ -19,8 +20,7 @@ const inter = Inter({
   display: "swap",
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://trust-net-bank.vercel.app";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || PUBLIC_SITE_URL;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

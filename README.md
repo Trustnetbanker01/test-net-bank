@@ -69,9 +69,9 @@ Without these, the app runs normally and skips outbound mail. OTP codes are neve
 
 - **Root directory:** this folder (`trust bank`).
 - **Env:** Firebase web config is bundled. For outbound mail, add `RESEND_API_KEY` and `RESEND_FROM` in Vercel. Optional: `NEXT_PUBLIC_SITE_URL`.
-- **HTTPS:** the app redirects `http://` → `https://` and sends HSTS + `upgrade-insecure-requests`. Always open **`https://trust-net-bank.vercel.app`** (or your custom domain with a valid TLS certificate in Vercel → Domains).
-- Optional: `NEXT_PUBLIC_SITE_URL=https://your-domain.com` for canonical URLs in metadata.
-- After deploy: add your `*.vercel.app` URL to Firebase **Authorized domains**, and deploy `firestore.rules` if you changed them.
+- **HTTPS:** the app redirects `http://` → `https://` and sends HSTS + `upgrade-insecure-requests`. The public site is **`https://trustnetbank.uk`**.
+- Canonical URLs and the “Open your desk” mail link use `https://trustnetbank.uk` unless `NEXT_PUBLIC_SITE_URL` is set.
+- After deploy: add `trustnetbank.uk` to Firebase **Authorized domains**, and deploy `firestore.rules` if you changed them.
 
 Seed an empty Firestore desk once (if needed):
 

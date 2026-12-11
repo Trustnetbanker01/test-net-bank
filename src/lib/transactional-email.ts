@@ -1,3 +1,5 @@
+import { PUBLIC_SITE_URL } from "@/lib/constants";
+
 export const MAIL_KINDS = [
   "sign-in",
   "account-opened",
@@ -209,7 +211,9 @@ export function isMailKind(value: string): value is MailKind {
 function deskUrl() {
   const raw =
     process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
-    "https://trust-net-bank.vercel.app";
+    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+    process.env.APP_URL?.trim() ||
+    PUBLIC_SITE_URL;
   return raw.replace(/\/$/, "");
 }
 
@@ -428,7 +432,7 @@ function mailFailure(raw: string, status: number) {
     const parsed = JSON.parse(raw) as { message?: string };
     const message = parsed.message?.trim();
     if (message?.toLowerCase().includes("not verified")) {
-      return "Email was not sent. Verify trustnetbank.com in Resend, then publish the TrustNet template.";
+      return "Email was not sent. Verify trustnetbank.uk in Resend, then publish the TrustNet template.";
     }
     if (message) return message;
   } catch {
