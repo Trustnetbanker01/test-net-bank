@@ -28,14 +28,34 @@ function api() {
   return window.Tawk_API;
 }
 
-/** Tawk's green launcher sits on top of the in-app chat button. Keep it hidden. */
+const TAWK_LAUNCHERS = ["min-widget", "chat-bubble", "message-preview", "branding-widget"];
+
+function conceal(el: HTMLElement) {
+  if (
+    el.style.display === "none" &&
+    el.style.visibility === "hidden" &&
+    el.style.getPropertyPriority("display") === "important"
+  ) {
+    return;
+  }
+  el.style.setProperty("display", "none", "important");
+  el.style.setProperty("visibility", "hidden", "important");
+  el.style.setProperty("opacity", "0", "important");
+  el.style.setProperty("pointer-events", "none", "important");
+  el.style.setProperty("width", "0", "important");
+  el.style.setProperty("height", "0", "important");
+}
+
+/** Tawk's green launcher sits beside the in-app chat button. Keep that bubble hidden. */
 function hideTawkLauncher() {
-  const frame = document.querySelector("#min-widget iframe");
-  if (!(frame instanceof HTMLIFrameElement)) return;
-  if (frame.style.display === "none" && frame.style.getPropertyPriority("display") === "important") return;
-  frame.style.setProperty("display", "none", "important");
-  frame.style.setProperty("visibility", "hidden", "important");
-  frame.style.setProperty("pointer-events", "none", "important");
+  for (const id of TAWK_LAUNCHERS) {
+    const root = document.getElementById(id);
+    if (!root) continue;
+    conceal(root);
+    root.querySelectorAll("iframe").forEach((frame) => {
+      if (frame instanceof HTMLElement) conceal(frame);
+    });
+  }
 }
 
 function wireTawkHandlers(chat: TawkApi, sessionEmail?: string) {
@@ -92,13 +112,12 @@ export function LiveChat() {
   useEffect(() => {
     hideTawkLauncher();
     const observer = new MutationObserver(() => hideTawkLauncher());
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["style"],
-    });
-    return () => observer.disconnect();
+    observer.observe(document.body, { childList: true, subtree: true });
+    const timer = window.setInterval(hideTawkLauncher, 400);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+    };
   }, []);
 
   return null;

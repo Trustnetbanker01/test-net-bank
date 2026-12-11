@@ -4321,9 +4321,17 @@ video {
   }
 }
 
-/* Tawk — trust-net style: hide widget bubble until user opens chat */
-body:not(.tawk-chat-active) #tawk-bubble-container,
-body:not(.tawk-chat-active) .tawk-min-container {
+/* Tawk's green bubble duplicates the in-app Live chat button. */
+#min-widget,
+#chat-bubble,
+#message-preview,
+#branding-widget,
+#tawk-bubble-container,
+.tawk-min-container {
+  display: none !important;
+  visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
