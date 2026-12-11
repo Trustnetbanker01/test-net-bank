@@ -23,6 +23,7 @@ declare global {
 }
 
 let pendingOpen = false;
+let chatOpen = false;
 
 function api() {
   window.Tawk_API = window.Tawk_API || {};
@@ -47,6 +48,21 @@ function conceal(el: HTMLElement) {
   el.style.setProperty("height", "0", "important");
 }
 
+/** Shows the embedded panel only after Tawk has drawn the chat inside it. */
+function syncChatPanel() {
+  const host = document.getElementById("tawk-host");
+  const embedded = !!host?.querySelector("iframe");
+  document.body.classList.toggle("tawk-chat-active", chatOpen && embedded);
+}
+
+function revealChat(chat: TawkApi) {
+  chatOpen = true;
+  chat.showWidget?.();
+  chat.maximize?.();
+  hideTawkLauncher();
+  syncChatPanel();
+}
+
 /** Tawk's green launcher sits beside the in-app chat button. Keep that bubble hidden. */
 function hideTawkLauncher() {
   for (const id of TAWK_LAUNCHERS) {
@@ -67,28 +83,25 @@ function wireTawkHandlers(chat: TawkApi, sessionEmail?: string) {
     chat.addTags?.(["trustnet-bank"], () => {});
   };
   chat.onLoad = () => {
-    chat.hideWidget?.();
     hideTawkLauncher();
     identify();
     chat.onChatMinimized = () => {
+      chatOpen = false;
       chat.hideWidget?.();
       hideTawkLauncher();
-      document.body.classList.remove("tawk-chat-active");
+      syncChatPanel();
     };
     if (pendingOpen) {
       pendingOpen = false;
-      chat.showWidget?.();
-      chat.maximize?.();
-      hideTawkLauncher();
-      document.body.classList.add("tawk-chat-active");
+      revealChat(chat);
     }
   };
   identify();
 }
 
 export function openLiveChat() {
+  chatOpen = true;
   ensureTawkHost();
-  document.body.classList.add("tawk-chat-active");
   void ensureTawkScript().then(() => {
     const chat = api();
     wireTawkHandlers(chat);
@@ -96,8 +109,7 @@ export function openLiveChat() {
       pendingOpen = true;
       return;
     }
-    chat.maximize();
-    hideTawkLauncher();
+    revealChat(chat);
   });
 }
 
@@ -112,7 +124,11 @@ export function LiveChat() {
 
   useEffect(() => {
     hideTawkLauncher();
-    const observer = new MutationObserver(() => hideTawkLauncher());
+    syncChatPanel();
+    const observer = new MutationObserver(() => {
+      hideTawkLauncher();
+      syncChatPanel();
+    });
     observer.observe(document.body, { childList: true, subtree: true });
     const timer = window.setInterval(hideTawkLauncher, 400);
     return () => {
