@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useSession } from "@/components/session";
-import { ensureTawkHost, ensureTawkScript } from "@/lib/tawk-loader";
+import { ensureTawkScript } from "@/lib/tawk-loader";
 
 type TawkApi = {
   embedded?: string;
@@ -23,7 +23,6 @@ declare global {
 }
 
 let pendingOpen = false;
-let chatOpen = false;
 
 function api() {
   window.Tawk_API = window.Tawk_API || {};
@@ -48,21 +47,6 @@ function conceal(el: HTMLElement) {
   el.style.setProperty("height", "0", "important");
 }
 
-/** Shows the embedded panel only after Tawk has drawn the chat inside it. */
-function syncChatPanel() {
-  const host = document.getElementById("tawk-host");
-  const embedded = !!host?.querySelector("iframe");
-  document.body.classList.toggle("tawk-chat-active", chatOpen && embedded);
-}
-
-function revealChat(chat: TawkApi) {
-  chatOpen = true;
-  chat.showWidget?.();
-  chat.maximize?.();
-  hideTawkLauncher();
-  syncChatPanel();
-}
-
 /** Tawk's green launcher sits beside the in-app chat button. Keep that bubble hidden. */
 function hideTawkLauncher() {
   for (const id of TAWK_LAUNCHERS) {
@@ -83,25 +67,27 @@ function wireTawkHandlers(chat: TawkApi, sessionEmail?: string) {
     chat.addTags?.(["trustnet-bank"], () => {});
   };
   chat.onLoad = () => {
+    chat.hideWidget?.();
     hideTawkLauncher();
     identify();
     chat.onChatMinimized = () => {
-      chatOpen = false;
       chat.hideWidget?.();
       hideTawkLauncher();
-      syncChatPanel();
+      document.body.classList.remove("tawk-chat-active");
     };
     if (pendingOpen) {
       pendingOpen = false;
-      revealChat(chat);
+      chat.showWidget?.();
+      chat.maximize?.();
+      hideTawkLauncher();
+      document.body.classList.add("tawk-chat-active");
     }
   };
   identify();
 }
 
 export function openLiveChat() {
-  chatOpen = true;
-  ensureTawkHost();
+  document.getElementById("tawk-host")?.remove();
   void ensureTawkScript().then(() => {
     const chat = api();
     wireTawkHandlers(chat);
@@ -109,7 +95,10 @@ export function openLiveChat() {
       pendingOpen = true;
       return;
     }
-    revealChat(chat);
+    chat.showWidget?.();
+    chat.maximize();
+    hideTawkLauncher();
+    document.body.classList.add("tawk-chat-active");
   });
 }
 
@@ -124,11 +113,7 @@ export function LiveChat() {
 
   useEffect(() => {
     hideTawkLauncher();
-    syncChatPanel();
-    const observer = new MutationObserver(() => {
-      hideTawkLauncher();
-      syncChatPanel();
-    });
+    const observer = new MutationObserver(() => hideTawkLauncher());
     observer.observe(document.body, { childList: true, subtree: true });
     const timer = window.setInterval(hideTawkLauncher, 400);
     return () => {

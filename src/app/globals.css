@@ -4321,58 +4321,7 @@ video {
   }
 }
 
-/* Chat opens inside this panel. It stays hidden until Live chat is clicked. */
-.tawk-host {
-  display: none;
-  position: fixed;
-  z-index: 80;
-  left: max(0.75rem, env(safe-area-inset-left));
-  right: max(0.75rem, env(safe-area-inset-right));
-  bottom: calc(9.75rem + env(safe-area-inset-bottom));
-  width: auto;
-  height: min(36rem, calc(100dvh - 11.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
-  overflow: hidden;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 1rem;
-  box-shadow: 0 18px 50px rgba(10, 25, 47, 0.28);
-}
-body.tawk-chat-active .tawk-host {
-  display: block;
-}
-.tawk-host iframe {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-  border: 0;
-}
-
-@media (min-width: 640px) {
-  .tawk-host {
-    left: auto;
-    width: min(24rem, calc(100vw - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right)));
-  }
-}
-
-@media (min-width: 1024px) {
-  .tawk-host {
-    right: max(2rem, env(safe-area-inset-right));
-    bottom: max(6.75rem, calc(1.25rem + env(safe-area-inset-bottom)));
-    height: min(40rem, calc(100dvh - 8.5rem - env(safe-area-inset-bottom)));
-  }
-}
-
-@media (max-height: 500px) and (orientation: landscape) {
-  .tawk-host {
-    top: max(0.5rem, env(safe-area-inset-top));
-    bottom: max(0.5rem, env(safe-area-inset-bottom));
-    left: auto;
-    width: min(22rem, calc(100vw - 5.5rem));
-    height: auto;
-  }
-}
-
-/* Tawk's green bubble duplicates the in-app Live chat button. */
+/* Tawk's green bubble duplicates the in-app Live chat button. The chat window itself stays Tawk's. */
 #min-widget,
 #chat-bubble,
 #message-preview,
