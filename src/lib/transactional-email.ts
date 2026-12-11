@@ -36,7 +36,13 @@ type MailTone = "posted" | "pending" | "declined" | "security" | "welcome";
 
 const COPY: Record<
   MailKind,
-  { subject: string; headline: string; lead: string; tone: MailTone; kicker: string }
+  {
+    subject: string;
+    headline: string;
+    lead: string;
+    tone: MailTone;
+    kicker: string;
+  }
 > = {
   "sign-in": {
     subject: "Sign-in alert",
@@ -201,7 +207,9 @@ export function isMailKind(value: string): value is MailKind {
 }
 
 function deskUrl() {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://trust-net-bank.vercel.app";
+  const raw =
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    "https://trust-net-bank.vercel.app";
   return raw.replace(/\/$/, "");
 }
 
@@ -225,8 +233,8 @@ function formatAmount(amount?: string, currency?: string) {
 
 function metaRow(label: string, value: string) {
   return `<tr>
-    <td style="padding:10px 0 0;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#6b7280;width:96px;vertical-align:top">${label}</td>
-    <td style="padding:10px 0 0;font-size:14px;line-height:1.45;color:#111827">${value}</td>
+    <td style="padding:14px 16px 14px 0;border-top:1px solid #e6ebf2;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#6b7280;width:120px;vertical-align:top">${label}</td>
+    <td style="padding:14px 0;border-top:1px solid #e6ebf2;font-size:15px;line-height:1.45;color:#122033;font-weight:600">${value}</td>
   </tr>`;
 }
 
@@ -244,7 +252,13 @@ export function renderMailText(args: MailDraft) {
   if (money) lines.push("", `${money.pretty} ${money.currency}`);
   if (args.detail?.trim()) lines.push(args.detail.trim());
   if (args.reference?.trim()) lines.push(`Reference ${args.reference.trim()}`);
-  lines.push("", `Open your desk: ${deskUrl()}/login`, "", "Never share OTPs in email or chat.", "TrustNet Bank");
+  lines.push(
+    "",
+    `Open your desk: ${deskUrl()}/login`,
+    "",
+    "Never share OTPs in email or chat.",
+    "TrustNet Bank",
+  );
   return lines.join("\n");
 }
 
@@ -256,81 +270,113 @@ export function renderMailHtml(args: MailDraft) {
   const login = `${deskUrl()}/login`;
   const preheader = escapeHtml(`${copy.kicker}. ${copy.lead}`.slice(0, 140));
   const amountBlock = money
-    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:22px 0 8px;background:#f8fafc;border:1px solid #e5e7eb">
-        <tr><td style="padding:18px 20px 8px;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#6b7280">Amount</td></tr>
-        <tr><td style="padding:0 20px 16px;font-family:Georgia,'Times New Roman',serif;font-size:32px;line-height:1.15;letter-spacing:-0.03em;color:#0a192f">${escapeHtml(money.pretty)} <span style="font-size:16px;letter-spacing:0.08em;color:#1d4ed8">${escapeHtml(money.currency)}</span></td></tr>
+    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:28px 0 4px;background:#f7f8fa;border:1px solid #e6ebf2">
+        <tr>
+          <td style="padding:18px 22px 6px;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#6b7280">Amount</td>
+        </tr>
+        <tr>
+          <td style="padding:0 22px 18px;font-family:Georgia,'Times New Roman',serif;font-size:34px;line-height:1.1;letter-spacing:-0.03em;color:#0b1f3a">${escapeHtml(money.pretty)}<span style="font-family:Arial,Helvetica,sans-serif;font-size:14px;letter-spacing:0.12em;color:#1d4ed8;font-weight:700">&nbsp;${escapeHtml(money.currency)}</span></td>
+        </tr>
       </table>`
     : "";
   const rows = [
-    args.detail?.trim() ? metaRow("Detail", escapeHtml(args.detail.trim())) : "",
-    args.reference?.trim() ? metaRow("Reference", escapeHtml(args.reference.trim())) : "",
+    args.detail?.trim()
+      ? metaRow("Detail", escapeHtml(args.detail.trim()))
+      : "",
+    args.reference?.trim()
+      ? metaRow("Reference", escapeHtml(args.reference.trim()))
+      : "",
   ]
     .filter(Boolean)
     .join("");
   const metaTable = rows
-    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:4px 0 8px">${rows}</table>`
+    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:8px 0 0">${rows}</table>`
     : "";
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <meta name="color-scheme" content="light"/>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
   <title>${escapeHtml(copy.subject)}</title>
 </head>
-<body style="margin:0;padding:0;background:#e8eef6;font-family:Arial,Helvetica,sans-serif;color:#111827">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0">${preheader}</div>
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#e8eef6">
-    <tr><td align="center" style="padding:28px 12px 40px">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px">
-        <tr><td style="padding:0 8px 14px">
-          <p style="margin:0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#64748b">Confidential account notice</p>
-        </td></tr>
-        <tr><td style="background:#ffffff;border:1px solid #d7e0ec;box-shadow:0 18px 40px rgba(10,25,47,0.08)">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-            <tr>
-              <td style="background:#0a192f;padding:22px 28px 18px">
-                <table role="presentation" cellspacing="0" cellpadding="0">
-                  <tr>
-                    <td style="width:36px;height:36px;background:#1d4ed8;color:#ffffff;font-size:18px;font-weight:700;letter-spacing:-0.04em;text-align:center;vertical-align:middle;line-height:36px">T</td>
-                    <td style="padding-left:12px;vertical-align:middle">
-                      <p style="margin:0;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#93c5fd">TrustNet</p>
-                      <p style="margin:2px 0 0;font-size:18px;line-height:1.2;font-weight:700;letter-spacing:0.04em;color:#ffffff">BANK</p>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-            <tr><td style="height:4px;line-height:4px;font-size:0;background:${tone.bar}">&nbsp;</td></tr>
-            <tr>
-              <td style="padding:28px 28px 8px">
-                <p style="margin:0 0 14px;font-size:15px;color:#4b5563">Hello ${name},</p>
-                <span style="display:inline-block;padding:5px 10px;background:${tone.chipBg};color:${tone.chip};font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase">${escapeHtml(copy.kicker)}</span>
-                <h1 style="margin:14px 0 10px;font-size:26px;line-height:1.22;letter-spacing:-0.03em;color:#0a192f;font-weight:700">${escapeHtml(copy.headline)}</h1>
-                <p style="margin:0;font-size:15px;line-height:1.6;color:#374151">${escapeHtml(copy.lead)}</p>
-                ${amountBlock}
-                ${metaTable}
-                <table role="presentation" cellspacing="0" cellpadding="0" style="margin:28px 0 8px">
-                  <tr>
-                    <td style="background:#1d4ed8">
-                      <a href="${escapeHtml(login)}" style="display:inline-block;padding:13px 22px;font-size:14px;font-weight:700;letter-spacing:0.02em;color:#ffffff;text-decoration:none">Open your desk →</a>
-                    </td>
-                  </tr>
-                </table>
-                <p style="margin:18px 0 0;font-size:12px;line-height:1.55;color:#6b7280">If the button does not open, sign in at ${escapeHtml(login)}</p>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:20px 28px 24px;border-top:1px solid #eef2f7">
-                <p style="margin:0 0 6px;font-size:12px;line-height:1.55;color:#6b7280">TrustNet Bank never asks for a full card number, PIN, or OTP by email. If you did not expect this notice, sign in and update your password.</p>
-                <p style="margin:0;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af">TrustNet Bank · Member notice</p>
-              </td>
-            </tr>
-          </table>
-        </td></tr>
-      </table>
-    </td></tr>
+<body style="margin:0;padding:0;background:#f2f4f7;font-family:Arial,Helvetica,sans-serif;color:#122033">
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#f2f4f7">${preheader}</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#f2f4f7" style="background:#f2f4f7">
+    <tr>
+      <td align="center" style="padding:36px 16px 48px">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px">
+          <tr>
+            <td style="padding:0 4px 12px;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#7b8794">Confidential member notice</td>
+          </tr>
+          <tr>
+            <td bgcolor="#ffffff" style="background:#ffffff;border:1px solid #e1e6ee">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td bgcolor="#0b1f3a" style="background:#0b1f3a;padding:26px 32px 22px">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td width="42" valign="middle" style="width:42px">
+                          <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                            <tr>
+                              <td width="42" height="42" align="center" valign="middle" bgcolor="#1d4ed8" style="width:42px;height:42px;background:#1d4ed8;color:#ffffff;font-size:18px;font-weight:700;line-height:42px">T</td>
+                            </tr>
+                          </table>
+                        </td>
+                        <td valign="middle" style="padding-left:14px">
+                          <p style="margin:0;font-size:11px;letter-spacing:0.28em;text-transform:uppercase;color:#93c5fd">TrustNet</p>
+                          <p style="margin:3px 0 0;font-size:18px;line-height:1;font-weight:700;letter-spacing:0.16em;color:#ffffff">BANK</p>
+                        </td>
+                        <td align="right" valign="middle" style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#cbd5e1">Account desk</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td height="3" bgcolor="${tone.bar}" style="height:3px;line-height:3px;font-size:0;background:${tone.bar}">&nbsp;</td>
+                </tr>
+                <tr>
+                  <td style="padding:36px 32px 12px">
+                    <p style="margin:0;font-size:15px;line-height:1.5;color:#4b5563">Hello ${name},</p>
+                    <p style="margin:22px 0 0">
+                      <span style="display:inline-block;padding:6px 10px;background:${tone.chipBg};color:${tone.chip};font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase">${escapeHtml(copy.kicker)}</span>
+                    </p>
+                    <h1 style="margin:16px 0 0;font-size:28px;line-height:1.2;letter-spacing:-0.03em;color:#0b1f3a;font-weight:700">${escapeHtml(copy.headline)}</h1>
+                    <p style="margin:14px 0 0;font-size:16px;line-height:1.65;color:#374151">${escapeHtml(copy.lead)}</p>
+                    ${amountBlock}
+                    ${metaTable}
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:32px 0 0">
+                      <tr>
+                        <td bgcolor="#0b1f3a" style="background:#0b1f3a">
+                          <a href="${escapeHtml(login)}" style="display:inline-block;padding:14px 22px;font-size:14px;font-weight:700;letter-spacing:0.04em;color:#ffffff;text-decoration:none">Open your desk</a>
+                        </td>
+                      </tr>
+                    </table>
+                    <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#6b7280">If the button does not open, sign in at<br><a href="${escapeHtml(login)}" style="color:#1d4ed8;text-decoration:underline">${escapeHtml(login)}</a></p>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:8px 32px 28px">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td style="border-top:1px solid #e6ebf2;padding-top:18px;font-size:12px;line-height:1.6;color:#6b7280">
+                          TrustNet Bank will never ask for your PIN, a one-time code, or a full card number by email. If you did not expect this notice, sign in and change your password.
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:18px 4px 0;font-size:11px;line-height:1.6;letter-spacing:0.08em;text-transform:uppercase;color:#94a3b8">TrustNet Bank · Member notice</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
   </table>
 </body>
 </html>`;
@@ -370,11 +416,16 @@ export async function sendTransactionalEmail(
     }
     return { ok: true };
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Send failed." };
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Send failed.",
+    };
   }
 }
 
 export function deliverTransactionalMail(jobs: MailDraft[] | undefined) {
   if (!jobs?.length) return Promise.resolve();
-  return Promise.all(jobs.map((job) => sendTransactionalEmail(job))).then(() => undefined);
+  return Promise.all(jobs.map((job) => sendTransactionalEmail(job))).then(
+    () => undefined,
+  );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CurrencyFlag } from "@/components/currency-flag";
-import { Mark } from "@/components/mark";
+import { TrustLogoMark } from "@/components/TrustLogoMark";
 import { useI18n } from "@/i18n/provider";
 import {
   formatOtpCountdown,
@@ -77,48 +77,72 @@ export function ReceiptSheet({
   const expiresAt = otpExpiresAt || tx.otpExpiresAt || null;
   const canContinue = pending && Boolean(onContinueOtp) && Boolean(expiresAt);
 
+  const statusLabel =
+    tx.status === "pending" ? t("Pending") : tx.status === "expired" ? t("Expired") : t("Posted");
+  const title = t(displayTxTitle(tx.title, tx.direction));
+  const detail = tx.detail ? t(displayTxDetail(tx.detail, tx.direction)) : "";
+
   return (
     <article className="tx-detail receipt-sheet">
+      <div className="receipt-watermark" aria-hidden="true">
+        <TrustLogoMark className="receipt-watermark__mark" />
+      </div>
       <header className="receipt-brand">
-        <Mark size={20} />
+        <TrustLogoMark className="receipt-brand__mark" />
         <div>
           <strong>TrustNet Bank</strong>
           <span>{t("Transaction receipt")}</span>
         </div>
+        <em className={tx.status === "expired" ? "is-expired" : tx.status === "pending" ? "is-pending" : ""}>
+          {statusLabel}
+        </em>
       </header>
-      <div className="receipt-rule" aria-hidden="true" />
-      <h2>{t(displayTxTitle(tx.title, tx.direction))}</h2>
-      {tx.detail ? <p className="receipt-detail">{t(displayTxDetail(tx.detail, tx.direction))}</p> : null}
-      <p className={tx.direction === "in" ? "mono receipt-amount tx-in" : "mono receipt-amount"}>
-        <CurrencyFlag code={tx.currency} />
+      <h2 className="receipt-title">{title}</h2>
+      {detail ? <p className="receipt-detail">{detail}</p> : null}
+      <p className={tx.direction === "in" ? "receipt-amount is-in" : "receipt-amount"}>
         <span>
           {tx.direction === "in" ? "+" : "−"}
           {amount}
         </span>
       </p>
-      <div className="receipt-rule receipt-rule-dash" aria-hidden="true" />
       <dl className="receipt-lines">
+        <dt>{t("Type")}</dt>
+        <dd>{title}</dd>
+        {detail ? (
+          <>
+            <dt>{t("Description")}</dt>
+            <dd>{detail}</dd>
+          </>
+        ) : null}
         <dt>{t("Reference")}</dt>
         <dd className="mono">{tx.id}</dd>
-        <dt>{t("Date")}</dt>
+        {tx.ref && tx.ref !== tx.id ? (
+          <>
+            <dt>{t("Bank reference")}</dt>
+            <dd className="mono">{tx.ref}</dd>
+          </>
+        ) : null}
+        <dt>{t("Value date")}</dt>
         <dd>{issuedAt(tx.at, locale)}</dd>
         <dt>{t("Currency")}</dt>
-        <dd>{tx.currency}</dd>
+        <dd className="receipt-currency">
+          <CurrencyFlag code={tx.currency} />
+          {tx.currency}
+        </dd>
         <dt>{t("Direction")}</dt>
         <dd>{tx.direction === "in" ? t("Money in") : t("Money out")}</dd>
-        <dt>{t("Issued to")}</dt>
-        <dd>
-          {name}
-          <span className="muted"> · {email}</span>
-        </dd>
+        <dt>{t("Account holder")}</dt>
+        <dd>{name}</dd>
+        <dt>{t("Email")}</dt>
+        <dd>{email}</dd>
         <dt>{t("Status")}</dt>
-        <dd>
-          {tx.status === "pending"
-            ? t("Pending")
-            : tx.status === "expired"
-              ? t("Expired")
-              : t("Posted")}
-        </dd>
+        <dd>{statusLabel}</dd>
+        {tx.approvalId ? (
+          <>
+            <dt>{t("Authorization")}</dt>
+            <dd className="mono">{tx.approvalId}</dd>
+          </>
+        ) : null}
       </dl>
       {pending && expiresAt ? <PendingOtpTimer expiresAt={expiresAt} /> : null}
       {canContinue ? (

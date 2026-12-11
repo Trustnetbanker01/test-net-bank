@@ -168,6 +168,17 @@ body {
   scroll-padding-bottom: max(6rem, calc(env(safe-area-inset-bottom) + 5.5rem));
 }
 
+/* Welcome screen only: viewport-locked pane so this page scrolls inside itself. */
+[data-trust-scroll="marketing"] {
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  overflow-x: clip;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
 @media (max-width: 1023px) {
   [data-trust-scroll="auth"],
   [data-trust-scroll="marketing"],

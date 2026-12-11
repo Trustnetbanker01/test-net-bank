@@ -9,7 +9,7 @@ export default function Home() {
   return (
     <div
       data-trust-scroll="marketing"
-      className="trust-live-ambient trust-scroll-area trust-marketing-spectacle min-h-[100dvh] w-full min-w-0 overflow-x-clip overflow-y-auto overscroll-y-contain bg-trust-surface text-foreground"
+      className="trust-live-ambient trust-scroll-area trust-marketing-spectacle h-[100dvh] max-h-[100dvh] min-h-0 w-full min-w-0 overflow-x-clip overflow-y-auto overscroll-y-contain bg-trust-surface text-foreground"
     >
       <TrustAuroraField />
       <ThemeFloatingToggle />
