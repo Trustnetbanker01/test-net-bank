@@ -1318,13 +1318,17 @@ export async function runAccountCall(call: Call): Promise<Reply> {
           file: null,
           value: { status: result.status, body: { error: result.error } },
         };
-      if (result.mail?.length) {
-        void deliverTransactionalMail(result.mail).catch(() => undefined);
-      }
+      const mailError = result.mail?.length
+        ? await deliverTransactionalMail(result.mail).catch(() => "Email was not sent.")
+        : undefined;
+      const body =
+        mailError && result.value && typeof result.value === "object" && !Array.isArray(result.value)
+          ? { ...(result.value as Record<string, unknown>), mailError }
+          : result.value;
       if (!result.state)
         return {
           file: null,
-          value: { status: result.status ?? 200, body: result.value },
+          value: { status: result.status ?? 200, body },
         };
       let sealed = result.state;
       try {
@@ -1336,7 +1340,7 @@ export async function runAccountCall(call: Call): Promise<Reply> {
         await deliverEvents(result.state, result.eventIds).catch(() => 0);
       return {
         file: { revision: current.revision + 1, state: sealed },
-        value: { status: result.status ?? 200, body: result.value },
+        value: { status: result.status ?? 200, body },
       };
     };
 

@@ -1,3 +1,4 @@
+import { toast } from "@/components/toast";
 import { replaceBank } from "@/lib/bank";
 import { pullDesk, firebaseBearer } from "@/lib/vault-client";
 
@@ -40,6 +41,8 @@ async function postOnce<T>(path: string, body: unknown, token: string): Promise<
     return { error: FRIENDLY[raw] || raw || "The request failed.", status: response.status, body: null, synced: false };
   }
   const synced = await refreshDesk();
+  const mailError = data && typeof data === "object" && "mailError" in data ? data.mailError : undefined;
+  if (typeof mailError === "string" && mailError.trim()) toast(mailError);
   return { error: null, status: response.status, body: (data ?? null) as T | null, synced };
 }
 

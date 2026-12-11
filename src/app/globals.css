@@ -4321,6 +4321,28 @@ video {
   }
 }
 
+/* Chat opens inside this panel. It stays hidden until Live chat is clicked. */
+.tawk-host {
+  display: none;
+  position: fixed;
+  z-index: 80;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  width: min(24rem, calc(100vw - 1.5rem));
+  height: min(36rem, calc(100dvh - 6rem));
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 18px 50px rgba(10, 25, 47, 0.28);
+}
+body.tawk-chat-active .tawk-host {
+  display: block;
+}
+.tawk-host iframe {
+  width: 100% !important;
+  height: 100% !important;
+}
+
 /* Tawk's green bubble duplicates the in-app Live chat button. */
 #min-widget,
 #chat-bubble,

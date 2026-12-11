@@ -412,7 +412,7 @@ export async function sendTransactionalEmail(
     });
     if (!response.ok) {
       const text = await response.text().catch(() => "");
-      return { ok: false, error: text || `Resend HTTP ${response.status}` };
+      return { ok: false, error: mailFailure(text, response.status) };
     }
     return { ok: true };
   } catch (error) {
@@ -423,9 +423,31 @@ export async function sendTransactionalEmail(
   }
 }
 
-export function deliverTransactionalMail(jobs: MailDraft[] | undefined) {
-  if (!jobs?.length) return Promise.resolve();
-  return Promise.all(jobs.map((job) => sendTransactionalEmail(job))).then(
-    () => undefined,
+function mailFailure(raw: string, status: number) {
+  try {
+    const parsed = JSON.parse(raw) as { message?: string };
+    const message = parsed.message?.trim();
+    if (message?.toLowerCase().includes("not verified")) {
+      return "Email was not sent. Verify trustnetbank.com in Resend, then publish the TrustNet template.";
+    }
+    if (message) return message;
+  } catch {
+    /* Resend sometimes returns plain text. */
+  }
+  return raw.trim() || `Email was not sent (HTTP ${status}).`;
+}
+
+export async function deliverTransactionalMail(jobs: MailDraft[] | undefined) {
+  if (!jobs?.length) return;
+  const results = await Promise.all(
+    jobs.map((job) => sendTransactionalEmail(job)),
+  );
+  const failed = results.find((item) => !item.ok);
+  if (!failed) return;
+  return (
+    failed.error ||
+    (failed.skipped
+      ? "Email was not sent. Mail is not configured."
+      : "Email was not sent.")
   );
 }

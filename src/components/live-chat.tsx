@@ -2,9 +2,10 @@
 
 import { useEffect } from "react";
 import { useSession } from "@/components/session";
-import { ensureTawkScript } from "@/lib/tawk-loader";
+import { ensureTawkHost, ensureTawkScript } from "@/lib/tawk-loader";
 
 type TawkApi = {
+  embedded?: string;
   maximize?: () => void;
   showWidget?: () => void;
   hideWidget?: () => void;
@@ -86,6 +87,8 @@ function wireTawkHandlers(chat: TawkApi, sessionEmail?: string) {
 }
 
 export function openLiveChat() {
+  ensureTawkHost();
+  document.body.classList.add("tawk-chat-active");
   void ensureTawkScript().then(() => {
     const chat = api();
     wireTawkHandlers(chat);
@@ -93,10 +96,8 @@ export function openLiveChat() {
       pendingOpen = true;
       return;
     }
-    chat.showWidget?.();
     chat.maximize();
     hideTawkLauncher();
-    document.body.classList.add("tawk-chat-active");
   });
 }
 

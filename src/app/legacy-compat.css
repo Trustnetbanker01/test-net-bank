@@ -968,6 +968,22 @@ select {
 }
 
 @media print {
+  html.print-receipt body * {
+    visibility: hidden;
+  }
+  html.print-receipt .receipt-sheet,
+  html.print-receipt .receipt-sheet * {
+    visibility: visible;
+  }
+  html.print-receipt .receipt-sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    box-shadow: none;
+  }
+  html.print-receipt .no-print {
+    display: none !important;
+  }
   html,
   html body,
   .app,
