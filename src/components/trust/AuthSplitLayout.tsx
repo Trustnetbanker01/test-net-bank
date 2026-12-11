@@ -6,23 +6,28 @@ export function AuthSplitLayout({
   aside,
   form,
   formDensity = "default",
+  screen,
 }: {
   aside: React.ReactNode;
   form: React.ReactNode;
   formDensity?: "default" | "register";
+  screen?: "sign-in";
 }) {
   const isRegister = formDensity === "register";
+  const signIn = screen === "sign-in";
 
   return (
     <div
       data-trust-scroll="auth"
       data-auth-form={isRegister ? "register" : undefined}
+      data-auth-screen={signIn ? "sign-in" : undefined}
       className="trust-auth-stage trust-scroll-area h-[100dvh] max-h-[100dvh] min-h-0 w-full min-w-0 overflow-x-clip overflow-y-auto overscroll-y-contain bg-trust-surface text-foreground"
     >
       <ThemeFloatingToggle />
       <div
         className={cn(
           "mx-auto flex w-full min-w-0 flex-col lg:min-h-[100dvh] lg:flex-row lg:items-stretch",
+          signIn && "max-lg:justify-start",
           isRegister ? "lg:max-w-none" : "lg:max-w-none",
         )}
       >

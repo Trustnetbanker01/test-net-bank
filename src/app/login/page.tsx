@@ -9,6 +9,7 @@ export const metadata: Metadata = { title: "Sign in" };
 export default function LoginPage() {
   return (
     <AuthSplitLayout
+      screen="sign-in"
       aside={<AuthMarketingAside variant="signIn" />}
       form={
         <Suspense fallback={null}>

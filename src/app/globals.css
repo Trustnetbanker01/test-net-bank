@@ -168,6 +168,25 @@ body {
   scroll-padding-bottom: max(6rem, calc(env(safe-area-inset-bottom) + 5.5rem));
 }
 
+/* Sign-in on a phone: let the page itself scroll, including when the keyboard is open. */
+@media (max-width: 1023px) {
+  html:has([data-auth-screen="sign-in"]),
+  body:has([data-auth-screen="sign-in"]) {
+    height: auto;
+    max-height: none;
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+  }
+
+  [data-auth-screen="sign-in"] {
+    height: auto;
+    max-height: none;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+}
+
 /* Welcome screen only: viewport-locked pane so this page scrolls inside itself. */
 [data-trust-scroll="marketing"] {
   height: 100dvh;
@@ -218,6 +237,13 @@ body {
 
   [data-auth-form="register"] {
     scroll-padding-bottom: max(2rem, env(safe-area-inset-bottom));
+  }
+
+  [data-trust-scroll="auth"][data-auth-screen="sign-in"] {
+    height: auto;
+    max-height: none;
+    min-height: 100dvh;
+    overflow: visible;
   }
 }
 
