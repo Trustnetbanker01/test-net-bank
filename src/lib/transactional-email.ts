@@ -386,6 +386,15 @@ export function renderMailHtml(args: MailDraft) {
 </html>`;
 }
 
+const VERIFIED_FROM = "TrustNet Bank <notify@trustnetbank.uk>";
+
+/** Uses the verified trustnetbank.uk sender. A leftover trustnetbank.com address is rewritten. */
+function senderAddress() {
+  const configured = process.env.RESEND_FROM?.trim();
+  if (!configured) return VERIFIED_FROM;
+  return configured.replace(/@trustnetbank\.com\b/gi, "@trustnetbank.uk");
+}
+
 /** Optional Resend delivery — skipped when RESEND_API_KEY is unset. */
 export async function sendTransactionalEmail(
   args: MailDraft,
@@ -395,8 +404,7 @@ export async function sendTransactionalEmail(
   const key = process.env.RESEND_API_KEY?.trim();
   if (!key) return { ok: false, skipped: true };
 
-  const from =
-    process.env.RESEND_FROM?.trim() || "TrustNet Bank <onboarding@resend.dev>";
+  const from = senderAddress();
   const copy = COPY[args.kind];
 
   try {
